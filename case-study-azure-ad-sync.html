@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Case Study – Azure AD Hybrid Sync | Yao Dossou-Yovo</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Syne:wght@400;700;800&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0a0e17;
+    --surface: #111827;
+    --surface2: #1a2233;
+    --accent: #00d4ff;
+    --accent2: #7c3aed;
+    --success: #10b981;
+    --warn: #f59e0b;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --border: rgba(0,212,255,0.15);
+    --font-head: 'Syne', sans-serif;
+    --font-mono: 'IBM Plex Mono', monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 14px;
+    line-height: 1.75;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 60px 24px 100px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  .header {
+    border-left: 3px solid var(--accent);
+    padding-left: 20px;
+    margin-bottom: 56px;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .label {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+
+  h1 {
+    font-family: var(--font-head);
+    font-size: clamp(24px, 5vw, 42px);
+    font-weight: 800;
+    line-height: 1.1;
+    color: #fff;
+    margin-bottom: 16px;
+  }
+
+  h1 span { color: var(--accent); }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-top: 20px;
+  }
+
+  .meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .meta-key {
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .meta-val {
+    color: var(--text);
+    font-size: 13px;
+  }
+
+  /* Summary box */
+  .summary-box {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent2);
+    border-radius: 6px;
+    padding: 24px 28px;
+    margin-bottom: 48px;
+    animation: fadeUp 0.6s 0.1s ease both;
+  }
+
+  .summary-box p {
+    color: #94a3b8;
+    font-size: 13.5px;
+  }
+
+  /* Section */
+  .section {
+    margin-bottom: 48px;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .section-title {
+    font-family: var(--font-head);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* Stat cards */
+  .stat-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+    text-align: center;
+  }
+
+  .stat-num {
+    font-family: var(--font-head);
+    font-size: 32px;
+    font-weight: 800;
+    color: var(--accent);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .stat-desc {
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  /* Steps */
+  .steps { display: flex; flex-direction: column; gap: 0; }
+
+  .step {
+    display: grid;
+    grid-template-columns: 48px 1fr;
+    gap: 0 20px;
+    position: relative;
+  }
+
+  .step-left {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .step-num {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--surface2);
+    border: 2px solid var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent);
+    flex-shrink: 0;
+    z-index: 1;
+  }
+
+  .step-line {
+    width: 2px;
+    flex: 1;
+    background: var(--border);
+    margin: 4px 0;
+    min-height: 24px;
+  }
+
+  .step:last-child .step-line { display: none; }
+
+  .step-body {
+    padding: 4px 0 32px;
+  }
+
+  .step-title {
+    font-family: var(--font-head);
+    font-size: 15px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 8px;
+  }
+
+  .step-text {
+    color: #94a3b8;
+    font-size: 13px;
+    margin-bottom: 12px;
+  }
+
+  /* Code blocks */
+  .code-block {
+    background: #060a12;
+    border: 1px solid rgba(0,212,255,0.2);
+    border-radius: 6px;
+    padding: 16px 18px;
+    margin-top: 12px;
+    overflow-x: auto;
+  }
+
+  .code-block .comment { color: #475569; }
+  .code-block .cmd { color: var(--accent); }
+  .code-block .param { color: #a78bfa; }
+  .code-block .str { color: #34d399; }
+
+  /* Tag chips */
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .tag {
+    background: rgba(0,212,255,0.08);
+    border: 1px solid rgba(0,212,255,0.2);
+    border-radius: 4px;
+    padding: 3px 10px;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 0.05em;
+  }
+
+  /* Result table */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  th {
+    text-align: left;
+    padding: 10px 14px;
+    background: var(--surface2);
+    color: var(--accent);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+  }
+
+  td {
+    padding: 12px 14px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    color: #94a3b8;
+    vertical-align: top;
+  }
+
+  td:first-child { color: var(--text); font-weight: 600; }
+
+  tr:last-child td { border-bottom: none; }
+
+  /* Lesson box */
+  .lesson-box {
+    background: rgba(16,185,129,0.07);
+    border: 1px solid rgba(16,185,129,0.25);
+    border-radius: 8px;
+    padding: 22px 26px;
+    margin-top: 8px;
+  }
+
+  .lesson-box p { color: #6ee7b7; font-size: 13px; }
+
+  /* Footer */
+  .footer {
+    margin-top: 64px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .footer-name {
+    font-family: var(--font-head);
+    font-size: 15px;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  .footer-contact { color: var(--muted); font-size: 12px; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .section:nth-child(2) { animation-delay: 0.1s; }
+  .section:nth-child(3) { animation-delay: 0.2s; }
+  .section:nth-child(4) { animation-delay: 0.3s; }
+  .section:nth-child(5) { animation-delay: 0.4s; }
+  .section:nth-child(6) { animation-delay: 0.5s; }
+
+  @media (max-width: 600px) {
+    .step { grid-template-columns: 36px 1fr; }
+    .stat-num { font-size: 26px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="label">Technical Case Study · Identity & Cloud Infrastructure</div>
+    <h1>Resolving <span>Azure AD Hybrid</span><br>Sync Authentication Failure</h1>
+    <div class="meta">
+      <div class="meta-item">
+        <span class="meta-key">Engineer</span>
+        <span class="meta-val">Yao Dossou-Yovo</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-key">Role</span>
+        <span class="meta-val">Network / System Engineer</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-key">Environment</span>
+        <span class="meta-val">Hybrid AD · Azure Entra ID · M365</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-key">Resolution Time</span>
+        <span class="meta-val">~2–3 Hours</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Summary -->
+  <div class="summary-box">
+    <p>A client running a hybrid Microsoft 365 environment experienced intermittent authentication failures across Outlook, Teams, and SharePoint for a subset of users. The root cause was a UPN suffix mismatch between on-premises Active Directory and the Azure Entra ID tenant — a legacy <code>.local</code> domain assigned to users that Azure AD Connect could not reconcile with the verified cloud domain. This case study documents the full diagnostic and remediation process.</p>
+  </div>
+
+  <!-- Stats -->
+  <div class="stat-row">
+    <div class="stat-card">
+      <div class="stat-num">~2–3h</div>
+      <div class="stat-desc">Time to Resolve</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">0</div>
+      <div class="stat-desc">Recurrences Post-Fix</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">100%</div>
+      <div class="stat-desc">Users Restored</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">1</div>
+      <div class="stat-desc">KB Article Created</div>
+    </div>
+  </div>
+
+  <!-- Root Cause -->
+  <div class="section">
+    <div class="section-title">Root Cause Analysis</div>
+    <table>
+      <thead>
+        <tr><th>Item</th><th>Detail</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Problem</td><td>UPN suffix mismatch — users assigned non-routable <code>.local</code> domain in on-prem AD</td></tr>
+        <tr><td>Symptom</td><td>Intermittent M365 authentication failures (Outlook, Teams, SharePoint) for specific users</td></tr>
+        <tr><td>Affected Layer</td><td>Azure AD Connect → Entra ID → Microsoft 365 authentication</td></tr>
+        <tr><td>Error Types</td><td><code>AttributeValueMustBeUnique</code>, <code>InvalidSoftMatch</code> in Sync logs</td></tr>
+        <tr><td>Environment</td><td>Hybrid AD, Azure AD Connect, Microsoft 365 tenant</td></tr>
+        <tr><td>Tools Used</td><td>Sync Service Manager, ADUC, Entra ID Portal, PowerShell, IT Glue</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Steps -->
+  <div class="section">
+    <div class="section-title">Step-by-Step Resolution</div>
+    <div class="steps">
+
+      <div class="step">
+        <div class="step-left"><div class="step-num">01</div><div class="step-line"></div></div>
+        <div class="step-body">
+          <div class="step-title">Triage & Information Gathering</div>
+          <div class="step-text">Collected affected usernames and error messages. Confirmed the issue was isolated to specific users — not a tenant-wide outage — by testing an unaffected account on the same machine. Verified Microsoft 365 Service Health showed no active incidents.</div>
+          <div class="tags"><span class="tag">Service Health Check</span><span class="tag">User Isolation</span><span class="tag">Scope Assessment</span></div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-left"><div class="step-num">02</div><div class="step-line"></div></div>
+        <div class="step-body">
+          <div class="step-title">Review Azure AD Connect Sync Logs</div>
+          <div class="step-text">Logged into the Azure AD Connect server and opened Synchronization Service Manager (<code>miisclient.exe</code>). Reviewed Run History and Connector Space — found sync errors flagged on specific objects: <code>AttributeValueMustBeUnique</code> and <code>InvalidSoftMatch</code>. This immediately indicated an attribute conflict at the identity layer.</div>
+          <div class="tags"><span class="tag">Azure AD Connect</span><span class="tag">Sync Service Manager</span><span class="tag">Error Analysis</span></div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-left"><div class="step-num">03</div><div class="step-line"></div></div>
+        <div class="step-body">
+          <div class="step-title">Identify the UPN Mismatch</div>
+          <div class="step-text">Opened Active Directory Users and Computers (ADUC) and inspected affected users. Their UPN suffix was set to <code>contoso.local</code> — a non-routable internal domain. Cross-referenced in Entra ID portal to confirm the cloud accounts expected <code>contoso.com</code>. Used PowerShell to enumerate all affected accounts:</div>
+          <div class="code-block"><pre><span class="comment"># Find all users with non-routable UPN suffix</span>
+<span class="cmd">Get-ADUser</span> <span class="param">-Filter</span> * <span class="param">-Properties</span> UserPrincipalName |
+<span class="cmd">Where-Object</span> { $_.UserPrincipalName <span class="param">-like</span> <span class="str">"*contoso.local"</span> } |
+<span class="cmd">Select-Object</span> Name, UserPrincipalName</pre></div>
+          <div class="tags"><span class="tag">ADUC</span><span class="tag">UPN Audit</span><span class="tag">PowerShell</span></div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-left"><div class="step-num">04</div><div class="step-line"></div></div>
+        <div class="step-body">
+          <div class="step-title">Verify DNS & UPN Suffix Availability</div>
+          <div class="step-text">Confirmed <code>contoso.com</code> was a verified domain in the Microsoft 365 Admin Center. Opened Active Directory Domains and Trusts on the domain controller and verified the routable UPN suffix was listed as an alternative suffix. Without this step, users cannot be assigned the correct UPN — even if you know what it should be.</div>
+          <div class="tags"><span class="tag">AD Domains & Trusts</span><span class="tag">M365 Admin Center</span><span class="tag">DNS Verification</span></div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-left"><div class="step-num">05</div><div class="step-line"></div></div>
+        <div class="step-body">
+          <div class="step-title">Correct User Attributes via PowerShell</div>
+          <div class="step-text">Tested the change on two accounts individually before running the bulk update. Also verified <code>mail</code> and <code>proxyAddresses</code> attributes for consistency to avoid Exchange Online conflicts. Then executed the bulk remediation:</div>
+          <div class="code-block"><pre><span class="comment"># Bulk update UPN suffix for affected users</span>
+<span class="cmd">Get-ADUser</span> <span class="param">-Filter</span> {UserPrincipalName <span class="param">-like</span> <span class="str">"*@contoso.local"</span>} |
+<span class="cmd">ForEach-Object</span> {
+    $newUPN = $_.UserPrincipalName <span class="param">-replace</span> <span class="str">"@contoso.local"</span>, <span class="str">"@contoso.com"</span>
+    <span class="cmd">Set-ADUser</span> $_ <span class="param">-UserPrincipalName</span> $newUPN
+    <span class="cmd">Write-Host</span> <span class="str">"Updated: $($_.Name) → $newUPN"</span>
+}</pre></div>
+          <div class="tags"><span class="tag">PowerShell Bulk Update</span><span class="tag">Attribute Remediation</span><span class="tag">Exchange Online</span></div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-left"><div class="step-num">06</div><div class="step-line"></div></div>
+        <div class="step-body">
+          <div class="step-title">Force Delta Sync & Monitor</div>
+          <div class="step-text">Rather than waiting for the default 30-minute sync cycle, forced an immediate sync and monitored it in real time through Synchronization Service Manager. Followed up with a full Initial sync to capture any remaining objects.</div>
+          <div class="code-block"><pre><span class="comment"># Force immediate delta sync</span>
+<span class="cmd">Import-Module</span> ADSync
+<span class="cmd">Start-ADSyncSyncCycle</span> <span class="param">-PolicyType</span> Delta
+
+<span class="comment"># Follow-up full sync</span>
+<span class="cmd">Start-ADSyncSyncCycle</span> <span class="param">-PolicyType</span> Initial</pre></div>
+          <div class="tags"><span class="tag">Azure AD Connect</span><span class="tag">Delta Sync</span><span class="tag">Real-Time Monitoring</span></div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-left"><div class="step-num">07</div><div class="step-line"></div></div>
+        <div class="step-body">
+          <div class="step-title">Validate in Entra ID & Test Authentication</div>
+          <div class="step-text">In the Entra ID portal, confirmed corrected UPNs on previously affected accounts. Reviewed Sign-in Logs to verify no new authentication errors. Had users test Outlook, Teams, and SharePoint login. Cleared cached credentials via Credential Manager on machines where the old UPN was stored. All users authenticated successfully.</div>
+          <div class="tags"><span class="tag">Entra ID Portal</span><span class="tag">Sign-in Logs</span><span class="tag">User Validation</span><span class="tag">Credential Manager</span></div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-left"><div class="step-num">08</div><div class="step-line"></div></div>
+        <div class="step-body">
+          <div class="step-title">Document in IT Glue</div>
+          <div class="step-text">Created a structured knowledge base article covering the client environment overview, root cause, symptoms, step-by-step resolution with PowerShell commands, and a prevention note for future hybrid deployments using legacy <code>.local</code> domains. The article has since been referenced in a similar incident at another client, reducing resolution time significantly.</div>
+          <div class="tags"><span class="tag">IT Glue</span><span class="tag">KB Article</span><span class="tag">Process Documentation</span><span class="tag">Prevention</span></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Lessons Learned -->
+  <div class="section">
+    <div class="section-title">Lessons Learned & Prevention</div>
+    <div class="lesson-box">
+      <p>Legacy <code>.local</code> domains are one of the most common pitfalls in Microsoft 365 hybrid migrations. During any new client onboarding, I now flag non-routable UPN suffixes as a pre-migration checklist item. Ensuring the routable domain suffix exists in Active Directory Domains and Trusts — before deploying Azure AD Connect — eliminates this class of issue entirely. Strong documentation in IT Glue turns individual incident knowledge into team-wide institutional knowledge.</p>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <div>
+      <div class="footer-name">Yao Dossou-Yovo</div>
+      <div class="footer-contact">Network & System Engineer · Queens, NY</div>
+    </div>
+    <div class="footer-contact">dossouyovosam@gmail.com · 631-565-0415</div>
+  </div>
+
+</div>
+</body>
+</html>

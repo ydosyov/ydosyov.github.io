@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Case Study – Fortinet Firewall Deployment | Yao Dossou-Yovo</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Syne:wght@400;700;800&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0a0e17;
+    --surface: #111827;
+    --surface2: #1a2233;
+    --accent: #f97316;
+    --accent2: #ea580c;
+    --success: #10b981;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --border: rgba(249,115,22,0.15);
+    --font-head: 'Syne', sans-serif;
+    --font-mono: 'IBM Plex Mono', monospace;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 14px;
+    line-height: 1.75;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(249,115,22,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(249,115,22,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .container { max-width: 860px; margin: 0 auto; padding: 60px 24px 100px; position: relative; z-index: 1; }
+  .nav { margin-bottom: 40px; animation: fadeUp 0.4s ease both; }
+  .nav a { color: var(--accent); font-size: 12px; letter-spacing: 0.1em; text-decoration: none; text-transform: uppercase; }
+  .nav a:hover { text-decoration: underline; }
+  .header { border-left: 3px solid var(--accent); padding-left: 20px; margin-bottom: 56px; animation: fadeUp 0.6s ease both; }
+  .label { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); margin-bottom: 10px; }
+  h1 { font-family: var(--font-head); font-size: clamp(24px, 5vw, 40px); font-weight: 800; line-height: 1.1; color: #fff; margin-bottom: 16px; }
+  h1 span { color: var(--accent); }
+  .meta { display: flex; flex-wrap: wrap; gap: 20px; margin-top: 20px; }
+  .meta-item { display: flex; flex-direction: column; gap: 2px; }
+  .meta-key { font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); }
+  .meta-val { color: var(--text); font-size: 13px; }
+  .summary-box { background: var(--surface2); border: 1px solid var(--border); border-left: 3px solid var(--accent2); border-radius: 6px; padding: 24px 28px; margin-bottom: 48px; animation: fadeUp 0.6s 0.1s ease both; }
+  .summary-box p { color: #94a3b8; font-size: 13.5px; }
+  .section { margin-bottom: 48px; animation: fadeUp 0.6s ease both; }
+  .section-title { font-family: var(--font-head); font-size: 13px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent); margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+  .section-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+  .stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; margin-bottom: 40px; }
+  .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 20px; text-align: center; }
+  .stat-num { font-family: var(--font-head); font-size: 30px; font-weight: 800; color: var(--accent); line-height: 1; margin-bottom: 6px; }
+  .stat-desc { font-size: 11px; letter-spacing: 0.05em; color: var(--muted); text-transform: uppercase; }
+  .steps { display: flex; flex-direction: column; gap: 0; }
+  .step { display: grid; grid-template-columns: 48px 1fr; gap: 0 20px; position: relative; }
+  .step-left { display: flex; flex-direction: column; align-items: center; }
+  .step-num { width: 36px; height: 36px; border-radius: 50%; background: var(--surface2); border: 2px solid var(--accent); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: var(--accent); flex-shrink: 0; z-index: 1; }
+  .step-line { width: 2px; flex: 1; background: var(--border); margin: 4px 0; min-height: 24px; }
+  .step:last-child .step-line { display: none; }
+  .step-body { padding: 4px 0 32px; }
+  .step-title { font-family: var(--font-head); font-size: 15px; font-weight: 700; color: #fff; margin-bottom: 8px; }
+  .step-text { color: #94a3b8; font-size: 13px; margin-bottom: 12px; }
+  .code-block { background: #060a12; border: 1px solid rgba(249,115,22,0.2); border-radius: 6px; padding: 16px 18px; margin-top: 12px; overflow-x: auto; }
+  .code-block .comment { color: #475569; }
+  .code-block .cmd { color: var(--accent); }
+  .code-block .param { color: #a78bfa; }
+  .code-block .str { color: #34d399; }
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .tag { background: rgba(249,115,22,0.08); border: 1px solid rgba(249,115,22,0.2); border-radius: 4px; padding: 3px 10px; font-size: 11px; color: var(--accent); letter-spacing: 0.05em; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; padding: 10px 14px; background: var(--surface2); color: var(--accent); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; border-bottom: 1px solid var(--border); }
+  td { padding: 12px 14px; border-bottom: 1px solid rgba(255,255,255,0.04); color: #94a3b8; vertical-align: top; }
+  td:first-child { color: var(--text); font-weight: 600; }
+  tr:last-child td { border-bottom: none; }
+  .lesson-box { background: rgba(16,185,129,0.07); border: 1px solid rgba(16,185,129,0.25); border-radius: 8px; padding: 22px 26px; margin-top: 8px; }
+  .lesson-box p { color: #6ee7b7; font-size: 13px; }
+  .footer { margin-top: 64px; padding-top: 24px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+  .footer-name { font-family: var(--font-head); font-size: 15px; font-weight: 700; color: #fff; }
+  .footer-contact { color: var(--muted); font-size: 12px; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+  .section:nth-child(2) { animation-delay: 0.1s; }
+  .section:nth-child(3) { animation-delay: 0.2s; }
+  .section:nth-child(4) { animation-delay: 0.3s; }
+  .section:nth-child(5) { animation-delay: 0.4s; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="nav"><a href="index.html">← Back to Portfolio</a></div>
+
+  <div class="header">
+    <div class="label">Technical Case Study · Network Security</div>
+    <h1>Multi-Site <span>Fortinet Firewall</span><br>Deployment & Hardening</h1>
+    <div class="meta">
+      <div class="meta-item"><span class="meta-key">Engineer</span><span class="meta-val">Yao Dossou-Yovo</span></div>
+      <div class="meta-item"><span class="meta-key">Role</span><span class="meta-val">Network / System Engineer</span></div>
+      <div class="meta-item"><span class="meta-key">Environment</span><span class="meta-val">Multi-site · FortiGate · SSL VPN · RADIUS</span></div>
+      <div class="meta-item"><span class="meta-key">Completion</span><span class="meta-val">On Schedule, Zero Downtime</span></div>
+    </div>
+  </div>
+
+  <div class="summary-box">
+    <p>A mid-size client with multiple office locations was running end-of-life SonicWall firewalls with no centralized management, inconsistent security policies across sites, and no MFA enforcement for remote access. The engagement involved a full rip-and-replace migration to FortiGate firewalls, implementing SSL VPN with RADIUS-based MFA via Duo, and centralizing policy management through FortiManager. This case study documents the planning, execution, and hardening process.</p>
+  </div>
+
+  <div class="stat-row">
+    <div class="stat-card"><div class="stat-num">3</div><div class="stat-desc">Sites Migrated</div></div>
+    <div class="stat-card"><div class="stat-num">0</div><div class="stat-desc">Downtime Minutes</div></div>
+    <div class="stat-card"><div class="stat-num">100%</div><div class="stat-desc">MFA Coverage</div></div>
+    <div class="stat-card"><div class="stat-num">NSE 3</div><div class="stat-desc">Cert Applied</div></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Engagement Scope</div>
+    <table>
+      <thead><tr><th>Item</th><th>Detail</th></tr></thead>
+      <tbody>
+        <tr><td>Problem</td><td>EOL SonicWall firewalls, no centralized mgmt, no MFA, inconsistent policies across sites</td></tr>
+        <tr><td>Solution</td><td>FortiGate deployment across 3 sites + SSL VPN + RADIUS/Duo MFA + FortiManager</td></tr>
+        <tr><td>Hardware</td><td>FortiGate 60F (remote sites) · FortiGate 100F (HQ)</td></tr>
+        <tr><td>Users Impacted</td><td>~150 users across all sites</td></tr>
+        <tr><td>Migration Window</td><td>After-hours phased rollout over 3 weekends</td></tr>
+        <tr><td>Tools Used</td><td>FortiManager, FortiAnalyzer, Duo Admin Console, RADIUS, IT Glue</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Step-by-Step Execution</div>
+    <div class="steps">
+
+      <div class="step">
+        <div class="step-left"><div class="step-num">01</div><div class="step-line"></div></div>
+        <div class="step-body">
+          <div class="step-title">Pre-Deployment Assessment & Documentation</div>
+          <div class="step-text">Audited all existing SonicWall configurations — exported NAT rules, firewall policies, VPN tunnels, and DHCP scopes. Mapped network topology for all three sites including VLAN segmentation, WAN links, and inter-site traffic flows. Documented everything in IT Glue before touching hardware to ensure a rollback path existed for every change.</div>
+          <div class="tags"><span class="tag">Network Audit</span><span class="tag">IT Glue</span><span class="tag">Topology Mapping</span><span class="tag">Rollback Planning</span></div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-left"><div class="step-num">02</div><div class="step-line"></div></div>
+        <div class="step-body">
+          <div class="step-title">FortiGate Staging & Base Configuration</div>
+          <div class="step-text">Staged all FortiGate units in the lab environment before shipping to sites. Applied base configuration including interface addressing, VLAN definitions, DHCP server settings, and DNS. Translated existing SonicWall firewall policies to FortiGate equivalents — paying close attention to rule ordering and implicit deny behavior differences between the two platforms.</div>
+          <div class="code-block"><pre><span class="comment"># FortiGate CLI - Example interface config</span>
+<span class="cmd">config system interface</span>
+  <span class="cmd">edit</span> <span class="str">"WAN1"</span>
+    <span class="param">set mode</span> dhcp
+    <span class="param">set allowaccess</span> ping https ssh
+  <span class="cmd">next</span>
+  <span class="cmd">edit</span> <span class="str">"LAN"</span>
+    <span class="param">set ip</span> 192.168.10.1 255.255.255.0
+    <span class="param">set allowaccess</span> ping https
+  <span class="cmd">next</span>
+<span class="cmd">end</span></pre></div>
+          <div class="tags"><span class="tag">FortiGate CLI</span><span class="tag">Lab Staging</span><span class="tag">Policy Translation</span><span class="tag">VLAN</span></div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-left"><div class="step-num">03</div><div class="step-line"></div></div>
+        <div class="step-body">
+          <div class="step-title">SSL VPN Configuration with Duo MFA via RADIUS</div>
+          <div class="step-text">Configured SSL VPN portal on FortiGate and integrated Duo Security as the MFA provider via RADIUS proxy. Users authenticate with AD credentials, which passes to Duo RADIUS server, which triggers a Duo push — two-factor enforced before tunnel establishment. Tested with pilot group of 10 users before full rollout.</div>
+          <div class="code-block"><pre><span class="comment"># RADIUS server config for Duo MFA</span>
+<span class="cmd">config user radius</span>
+  <span class="cmd">edit</span> <span class="str">"DUO-RADIUS"</span>
+    <span class="param">set server</span> 10.10.10.50
+    <span class="param">set secret</span> <span class="str">"[radius-secret]"</span>
+    <span class="param">set auth-type</span> ms_chap_v2
+  <span class="cmd">next</span>
+<span class="cmd">end</span>
+
+<span class="comment"># Bind RADIUS to SSL VPN realm</span>
+<span class="cmd">config vpn ssl settings</span>
+  <span class="param">set servercert</span> <span class="str">"Fortinet_Factory"</span>
+  <span class="param">set tunnel-ip-pools</span> <span class="str">"SSLVPN_TUNNEL_ADDR"</span>
+  <span class="param">set dns-server1</span> 8.8.8.8
+<span class="cmd">end</span></pre></div>
+          <div class="tags"><span class="tag">SSL VPN</span><span class="tag">Duo MFA</span><span class="tag">RADIUS</span><span class="tag">Zero Trust</span></div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-left"><div class="step-num">04</div><div class="step-line"></div></div>
+        <div class="step-body">
+          <div class="step-title">Site-to-Site IPSec VPN Between Locations</div>
+          <div class="step-text">Configured IPSec VPN tunnels between HQ and each remote site to replace the previous MPLS-based connectivity that was being phased out. Used IKEv2 with AES-256 encryption and SHA-256 for integrity. Validated tunnel establishment, traffic routing between subnets, and failover behavior when primary WAN link was simulated as down.</div>
+          <div class="tags"><span class="tag">IPSec VPN</span><span class="tag">IKEv2</span><span class="tag">AES-256</span><span class="tag">WAN Failover</span><span class="tag">Routing</span></div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-left"><div class="step-num">05</div><div class="step-line"></div></div>
+        <div class="step-body">
+          <div class="step-title">Security Policy Hardening</div>
+          <div class="step-text">Applied security hardening beyond the base firewall rules: enabled IPS profiles on internet-facing policies, configured web filtering with custom categories, enabled application control to block shadow IT, and set up geo-IP blocking for countries with no business relationship. Enabled FortiAnalyzer logging for centralized SIEM-ready log aggregation.</div>
+          <div class="tags"><span class="tag">IPS</span><span class="tag">Web Filtering</span><span class="tag">App Control</span><span class="tag">Geo-IP Blocking</span><span class="tag">FortiAnalyzer</span></div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-left"><div class="step-num">06</div><div class="step-line"></div></div>
+        <div class="step-body">
+          <div class="step-title">Phased Cutover — After-Hours, Site by Site</div>
+          <div class="step-text">Executed cutover in three weekend maintenance windows — one site per weekend. Process per site: disconnect SonicWall, connect FortiGate, verify WAN connectivity, test internal routing, verify VPN tunnels, test SSL VPN with MFA, validate printer/DHCP/DNS functionality, then sign off with on-site or remote client contact. Each cutover completed within 90 minutes.</div>
+          <div class="tags"><span class="tag">Change Management</span><span class="tag">Phased Rollout</span><span class="tag">Zero Downtime</span><span class="tag">Cutover Testing</span></div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-left"><div class="step-num">07</div><div class="step-line"></div></div>
+        <div class="step-body">
+          <div class="step-title">Post-Deployment Monitoring & Documentation</div>
+          <div class="step-text">Monitored FortiAnalyzer dashboards for 72 hours post-cutover at each site — watching for blocked traffic that shouldn't be blocked (false positives in IPS/web filter) and tuning policies accordingly. Updated all network documentation in IT Glue including topology diagrams, VPN pre-shared keys (encrypted), RADIUS server details, and runbooks for common admin tasks.</div>
+          <div class="tags"><span class="tag">FortiAnalyzer</span><span class="tag">IPS Tuning</span><span class="tag">IT Glue</span><span class="tag">Runbooks</span><span class="tag">Monitoring</span></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Outcome & Lessons Learned</div>
+    <div class="lesson-box">
+      <p>The migration completed across all three sites with zero unplanned downtime. MFA enforcement immediately closed a key security gap — remote access was previously protected only by username and password. The phased weekend approach was critical: it gave the team a full business week to monitor each site before touching the next. Key lesson — always stage hardware in a lab and translate policies manually rather than relying on migration tools, which rarely handle platform differences cleanly between vendors.</p>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div><div class="footer-name">Yao Dossou-Yovo</div><div class="footer-contact">Network & System Engineer · Queens, NY</div></div>
+    <div class="footer-contact">dossouyovosam@gmail.com · 631-565-0415</div>
+  </div>
+</div>
+</body>
+</html>

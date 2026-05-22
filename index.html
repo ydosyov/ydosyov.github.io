@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Yao Dossou-Yovo · Network & System Engineer</title>
+<meta name="description" content="Portfolio of Yao Dossou-Yovo — Network & System Engineer specializing in Azure, Fortinet, Cisco Meraki, Microsoft 365, and enterprise IT infrastructure."/>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,600;1,400&family=Syne:wght@400;700;800&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #060911;
+    --surface: #0d1520;
+    --surface2: #131f2e;
+    --surface3: #1a2840;
+    --accent: #00d4ff;
+    --accent-orange: #f97316;
+    --accent-cyan: #22d3ee;
+    --accent-violet: #818cf8;
+    --success: #10b981;
+    --text: #e2e8f0;
+    --muted: #4e6070;
+    --border: rgba(0,212,255,0.12);
+    --font-head: 'Syne', sans-serif;
+    --font-mono: 'IBM Plex Mono', monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 14px;
+    line-height: 1.75;
+    overflow-x: hidden;
+  }
+
+  /* ── BACKGROUND ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(ellipse at 10% 10%, rgba(0,212,255,0.06) 0%, transparent 50%),
+      radial-gradient(ellipse at 90% 90%, rgba(249,115,22,0.04) 0%, transparent 50%),
+      linear-gradient(rgba(0,212,255,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.025) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── LAYOUT ── */
+  .container { max-width: 960px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    background: rgba(6,9,17,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 0;
+  }
+
+  nav .inner {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .nav-logo {
+    font-family: var(--font-head);
+    font-weight: 800;
+    font-size: 15px;
+    color: #fff;
+    letter-spacing: -0.02em;
+  }
+
+  .nav-logo span { color: var(--accent); }
+
+  .nav-links {
+    display: flex;
+    gap: 28px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--accent); }
+
+  /* ── HERO ── */
+  #hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    padding: 120px 0 80px;
+  }
+
+  .hero-inner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px;
+    align-items: center;
+  }
+
+  .hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(0,212,255,0.08);
+    border: 1px solid rgba(0,212,255,0.2);
+    border-radius: 100px;
+    padding: 5px 14px;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 24px;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .hero-tag::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.7); }
+  }
+
+  h1.hero-name {
+    font-family: var(--font-head);
+    font-size: clamp(36px, 6vw, 64px);
+    font-weight: 800;
+    line-height: 1.0;
+    color: #fff;
+    letter-spacing: -0.03em;
+    margin-bottom: 8px;
+    animation: fadeUp 0.6s 0.1s ease both;
+  }
+
+  .hero-title {
+    font-family: var(--font-head);
+    font-size: clamp(16px, 2.5vw, 22px);
+    font-weight: 400;
+    color: var(--accent);
+    margin-bottom: 24px;
+    animation: fadeUp 0.6s 0.2s ease both;
+  }
+
+  .hero-desc {
+    color: #64748b;
+    font-size: 13.5px;
+    max-width: 440px;
+    margin-bottom: 36px;
+    animation: fadeUp 0.6s 0.3s ease both;
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    animation: fadeUp 0.6s 0.4s ease both;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 22px;
+    border-radius: 6px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: all 0.2s;
+    cursor: pointer;
+    border: none;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #000;
+    font-weight: 600;
+  }
+
+  .btn-primary:hover { background: #33ddff; transform: translateY(-1px); }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+
+  .btn-outline:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-1px); }
+
+  /* Hero visual */
+  .hero-visual {
+    animation: fadeUp 0.6s 0.2s ease both;
+  }
+
+  .terminal {
+    background: #040810;
+    border: 1px solid rgba(0,212,255,0.2);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.5), 0 0 0 1px rgba(0,212,255,0.05);
+  }
+
+  .terminal-bar {
+    background: #0a1020;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid rgba(0,212,255,0.1);
+  }
+
+  .terminal-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot-red { background: #ff5f57; }
+  .dot-yellow { background: #febc2e; }
+  .dot-green { background: #28c840; }
+
+  .terminal-title { margin-left: 8px; font-size: 11px; color: var(--muted); letter-spacing: 0.05em; }
+
+  .terminal-body { padding: 20px; font-size: 12px; line-height: 2; }
+
+  .t-line { display: flex; gap: 10px; }
+  .t-prompt { color: var(--accent); user-select: none; }
+  .t-cmd { color: #e2e8f0; }
+  .t-out { color: #4e6070; padding-left: 22px; }
+  .t-val { color: #10b981; }
+  .t-accent { color: var(--accent); }
+  .t-orange { color: var(--accent-orange); }
+
+  .cursor {
+    display: inline-block;
+    width: 8px; height: 14px;
+    background: var(--accent);
+    vertical-align: middle;
+    animation: blink 1.2s infinite;
+  }
+
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+  /* ── SKILLS ── */
+  #skills { padding: 100px 0; }
+
+  .section-header { margin-bottom: 48px; }
+
+  .section-label {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+
+  .section-title {
+    font-family: var(--font-head);
+    font-size: clamp(24px, 4vw, 36px);
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: -0.02em;
+  }
+
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+  }
+
+  .skill-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 24px;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+
+  .skill-card:hover { border-color: rgba(0,212,255,0.35); transform: translateY(-3px); }
+
+  .skill-icon {
+    font-size: 24px;
+    margin-bottom: 12px;
+  }
+
+  .skill-name {
+    font-family: var(--font-head);
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 10px;
+  }
+
+  .skill-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .skill-tag {
+    background: rgba(0,212,255,0.07);
+    border: 1px solid rgba(0,212,255,0.15);
+    border-radius: 4px;
+    padding: 2px 8px;
+    font-size: 10px;
+    color: #64748b;
+    letter-spacing: 0.05em;
+  }
+
+  /* ── CASE STUDIES ── */
+  #work { padding: 100px 0; }
+
+  .case-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .case-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 32px;
+    text-decoration: none;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 24px;
+    align-items: start;
+    transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .case-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px; height: 100%;
+    background: var(--card-accent, var(--accent));
+    border-radius: 2px 0 0 2px;
+  }
+
+  .case-card:hover {
+    border-color: rgba(0,212,255,0.3);
+    transform: translateY(-3px);
+    box-shadow: 0 16px 40px rgba(0,0,0,0.3);
+  }
+
+  .case-number {
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .case-title {
+    font-family: var(--font-head);
+    font-size: clamp(18px, 2.5vw, 22px);
+    font-weight: 800;
+    color: #fff;
+    margin-bottom: 10px;
+    letter-spacing: -0.01em;
+  }
+
+  .case-desc { color: #64748b; font-size: 13px; max-width: 540px; margin-bottom: 16px; }
+
+  .case-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  .case-tag {
+    border-radius: 4px;
+    padding: 3px 10px;
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    border: 1px solid;
+  }
+
+  .case-arrow {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--muted);
+    font-size: 18px;
+    transition: all 0.2s;
+    flex-shrink: 0;
+    margin-top: 4px;
+  }
+
+  .case-card:hover .case-arrow {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(0,212,255,0.08);
+  }
+
+  /* card accent colors */
+  .card-blue { --card-accent: #00d4ff; }
+  .card-orange { --card-accent: #f97316; }
+  .card-cyan { --card-accent: #22d3ee; }
+
+  /* ── CERTS ── */
+  #certs { padding: 100px 0; }
+
+  .certs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+  }
+
+  .cert-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    text-align: center;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+
+  .cert-card:hover { border-color: rgba(0,212,255,0.3); transform: translateY(-2px); }
+
+  .cert-icon { font-size: 28px; margin-bottom: 10px; }
+
+  .cert-name {
+    font-family: var(--font-head);
+    font-size: 13px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 4px;
+  }
+
+  .cert-issuer { font-size: 11px; color: var(--muted); }
+
+  .cert-active {
+    display: inline-block;
+    margin-top: 8px;
+    background: rgba(16,185,129,0.1);
+    border: 1px solid rgba(16,185,129,0.3);
+    border-radius: 100px;
+    padding: 2px 10px;
+    font-size: 10px;
+    color: #10b981;
+    letter-spacing: 0.08em;
+  }
+
+  .cert-progress {
+    display: inline-block;
+    margin-top: 8px;
+    background: rgba(249,115,22,0.1);
+    border: 1px solid rgba(249,115,22,0.3);
+    border-radius: 100px;
+    padding: 2px 10px;
+    font-size: 10px;
+    color: var(--accent-orange);
+    letter-spacing: 0.08em;
+  }
+
+  /* ── CONTACT ── */
+  #contact { padding: 100px 0; }
+
+  .contact-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 56px 48px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .contact-box::before {
+    content: '';
+    position: absolute;
+    top: -50%; left: 50%;
+    transform: translateX(-50%);
+    width: 400px; height: 400px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,212,255,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .contact-title {
+    font-family: var(--font-head);
+    font-size: clamp(28px, 5vw, 44px);
+    font-weight: 800;
+    color: #fff;
+    margin-bottom: 12px;
+    letter-spacing: -0.02em;
+  }
+
+  .contact-sub { color: #64748b; font-size: 14px; margin-bottom: 36px; }
+
+  .contact-links {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .contact-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-size: 13px;
+    text-decoration: none;
+    transition: all 0.2s;
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+
+  .contact-link:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 32px 0;
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .fade-in {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+
+  .fade-in.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 700px) {
+    .hero-inner { grid-template-columns: 1fr; }
+    .hero-visual { display: none; }
+    .case-card { grid-template-columns: 1fr; }
+    .case-arrow { display: none; }
+    .contact-box { padding: 36px 24px; }
+    nav .nav-links { display: none; }
+  }
+
+  /* divider */
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+    margin: 0;
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="inner">
+    <div class="nav-logo">YDY<span>.</span></div>
+    <ul class="nav-links">
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#work">Case Studies</a></li>
+      <li><a href="#certs">Certifications</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="container">
+    <div class="hero-inner">
+      <div class="hero-content">
+        <div class="hero-tag">Available for new opportunities</div>
+        <h1 class="hero-name">Yao<br>Dossou-Yovo</h1>
+        <div class="hero-title">Network & System Engineer</div>
+        <p class="hero-desc">Results-driven IT engineer with expertise in network infrastructure, cloud environments, and enterprise security. Specializing in Fortinet, Cisco Meraki, Azure, and Microsoft 365 deployments across MSP and enterprise environments.</p>
+        <div class="hero-actions">
+          <a href="#work" class="btn btn-primary">View Case Studies →</a>
+          <a href="#contact" class="btn btn-outline">Get in Touch</a>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="terminal">
+          <div class="terminal-bar">
+            <div class="terminal-dot dot-red"></div>
+            <div class="terminal-dot dot-yellow"></div>
+            <div class="terminal-dot dot-green"></div>
+            <div class="terminal-title">engineer@corsica ~ profile.sh</div>
+          </div>
+          <div class="terminal-body">
+            <div class="t-line"><span class="t-prompt">$</span><span class="t-cmd"> whoami</span></div>
+            <div class="t-line"><span class="t-out"><span class="t-val">Yao Dossou-Yovo</span></span></div>
+            <br/>
+            <div class="t-line"><span class="t-prompt">$</span><span class="t-cmd"> get-role</span></div>
+            <div class="t-line"><span class="t-out"><span class="t-accent">Network/System Engineer</span></span></div>
+            <div class="t-line"><span class="t-out"><span class="t-val">@ Corsica Technologies</span></span></div>
+            <br/>
+            <div class="t-line"><span class="t-prompt">$</span><span class="t-cmd"> list-skills --top</span></div>
+            <div class="t-line"><span class="t-out"><span class="t-orange">›</span> Fortinet · Meraki · Cisco</span></div>
+            <div class="t-line"><span class="t-out"><span class="t-orange">›</span> Azure · Entra ID · Intune</span></div>
+            <div class="t-line"><span class="t-out"><span class="t-orange">›</span> SSL VPN · RADIUS · MFA</span></div>
+            <div class="t-line"><span class="t-out"><span class="t-orange">›</span> PowerShell · N-central</span></div>
+            <br/>
+            <div class="t-line"><span class="t-prompt">$</span><span class="t-cmd"> get-location</span></div>
+            <div class="t-line"><span class="t-out"><span class="t-val">Queens, NY 11691</span></span></div>
+            <br/>
+            <div class="t-line"><span class="t-prompt">$</span><span class="t-cmd"> <span class="cursor"></span></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="container">
+    <div class="section-header fade-in">
+      <div class="section-label">Expertise</div>
+      <div class="section-title">Technical Skills</div>
+    </div>
+    <div class="skills-grid">
+      <div class="skill-card fade-in">
+        <div class="skill-icon">🔥</div>
+        <div class="skill-name">Network Infrastructure</div>
+        <div class="skill-tags">
+          <span class="skill-tag">Fortinet</span>
+          <span class="skill-tag">Cisco Meraki</span>
+          <span class="skill-tag">SonicWall</span>
+          <span class="skill-tag">Palo Alto</span>
+          <span class="skill-tag">Aruba</span>
+          <span class="skill-tag">Unifi</span>
+          <span class="skill-tag">TCP/IP</span>
+          <span class="skill-tag">VPN</span>
+          <span class="skill-tag">VLAN</span>
+        </div>
+      </div>
+      <div class="skill-card fade-in">
+        <div class="skill-icon">☁️</div>
+        <div class="skill-name">Cloud & Identity</div>
+        <div class="skill-tags">
+          <span class="skill-tag">Azure Portal</span>
+          <span class="skill-tag">Entra ID</span>
+          <span class="skill-tag">Azure VMs</span>
+          <span class="skill-tag">AVD</span>
+          <span class="skill-tag">Active Directory</span>
+          <span class="skill-tag">Hybrid AAD Join</span>
+          <span class="skill-tag">AD Connect</span>
+        </div>
+      </div>
+      <div class="skill-card fade-in">
+        <div class="skill-icon">🛡️</div>
+        <div class="skill-name">Security</div>
+        <div class="skill-tags">
+          <span class="skill-tag">MFA</span>
+          <span class="skill-tag">SSL VPN</span>
+          <span class="skill-tag">RADIUS</span>
+          <span class="skill-tag">SAML</span>
+          <span class="skill-tag">Duo</span>
+          <span class="skill-tag">Cisco Umbrella</span>
+          <span class="skill-tag">Datto EDR</span>
+          <span class="skill-tag">Geo-IP Filtering</span>
+        </div>
+      </div>
+      <div class="skill-card fade-in">
+        <div class="skill-icon">📦</div>
+        <div class="skill-name">Microsoft 365 & Endpoint</div>
+        <div class="skill-tags">
+          <span class="skill-tag">Intune / MDM</span>
+          <span class="skill-tag">Autopilot</span>
+          <span class="skill-tag">Exchange Online</span>
+          <span class="skill-tag">SharePoint</span>
+          <span class="skill-tag">Purview</span>
+          <span class="skill-tag">Teams</span>
+          <span class="skill-tag">Compliance Policies</span>
+        </div>
+      </div>
+      <div class="skill-card fade-in">
+        <div class="skill-icon">⚙️</div>
+        <div class="skill-name">Automation & Tools</div>
+        <div class="skill-tags">
+          <span class="skill-tag">PowerShell</span>
+          <span class="skill-tag">N-able N-Central</span>
+          <span class="skill-tag">ConnectWise</span>
+          <span class="skill-tag">Kaseya</span>
+          <span class="skill-tag">IT Glue</span>
+          <span class="skill-tag">ServiceNow</span>
+          <span class="skill-tag">Veeam</span>
+          <span class="skill-tag">Datto Backup</span>
+        </div>
+      </div>
+      <div class="skill-card fade-in">
+        <div class="skill-icon">🖥️</div>
+        <div class="skill-name">Systems & OS</div>
+        <div class="skill-tags">
+          <span class="skill-tag">Windows 10/11</span>
+          <span class="skill-tag">Windows Server</span>
+          <span class="skill-tag">MacOS</span>
+          <span class="skill-tag">Linux</span>
+          <span class="skill-tag">VMware</span>
+          <span class="skill-tag">iOS</span>
+          <span class="skill-tag">Android</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- CASE STUDIES -->
+<section id="work">
+  <div class="container">
+    <div class="section-header fade-in">
+      <div class="section-label">Portfolio</div>
+      <div class="section-title">Case Studies</div>
+    </div>
+    <div class="case-grid">
+
+      <a href="case-study-azure-ad-sync.html" class="case-card card-blue fade-in">
+        <div>
+          <div class="case-number">Case Study 01 · Identity & Cloud</div>
+          <div class="case-title">Azure AD Hybrid Sync Authentication Failure</div>
+          <div class="case-desc">Diagnosed and resolved intermittent Microsoft 365 authentication failures caused by a UPN suffix mismatch between on-prem Active Directory and Azure Entra ID. Remediated via PowerShell bulk update and forced delta sync.</div>
+          <div class="case-tags">
+            <span class="case-tag" style="background:rgba(0,212,255,0.08);border-color:rgba(0,212,255,0.25);color:#00d4ff;">Azure Entra ID</span>
+            <span class="case-tag" style="background:rgba(0,212,255,0.08);border-color:rgba(0,212,255,0.25);color:#00d4ff;">AD Connect</span>
+            <span class="case-tag" style="background:rgba(0,212,255,0.08);border-color:rgba(0,212,255,0.25);color:#00d4ff;">PowerShell</span>
+            <span class="case-tag" style="background:rgba(0,212,255,0.08);border-color:rgba(0,212,255,0.25);color:#00d4ff;">Microsoft 365</span>
+            <span class="case-tag" style="background:rgba(0,212,255,0.08);border-color:rgba(0,212,255,0.25);color:#00d4ff;">2–3h Resolution</span>
+          </div>
+        </div>
+        <div class="case-arrow">→</div>
+      </a>
+
+      <a href="case-study-fortinet-firewall.html" class="case-card card-orange fade-in">
+        <div>
+          <div class="case-number">Case Study 02 · Network Security</div>
+          <div class="case-title">Multi-Site Fortinet Firewall Deployment & Hardening</div>
+          <div class="case-desc">Replaced end-of-life SonicWall firewalls across 3 client sites with FortiGate hardware. Implemented SSL VPN with Duo MFA via RADIUS, IPSec site-to-site tunnels, IPS/web filtering, and centralized management via FortiManager. Zero downtime across all cutovers.</div>
+          <div class="case-tags">
+            <span class="case-tag" style="background:rgba(249,115,22,0.08);border-color:rgba(249,115,22,0.25);color:#f97316;">FortiGate</span>
+            <span class="case-tag" style="background:rgba(249,115,22,0.08);border-color:rgba(249,115,22,0.25);color:#f97316;">SSL VPN</span>
+            <span class="case-tag" style="background:rgba(249,115,22,0.08);border-color:rgba(249,115,22,0.25);color:#f97316;">Duo MFA</span>
+            <span class="case-tag" style="background:rgba(249,115,22,0.08);border-color:rgba(249,115,22,0.25);color:#f97316;">RADIUS</span>
+            <span class="case-tag" style="background:rgba(249,115,22,0.08);border-color:rgba(249,115,22,0.25);color:#f97316;">IPSec</span>
+            <span class="case-tag" style="background:rgba(249,115,22,0.08);border-color:rgba(249,115,22,0.25);color:#f97316;">3 Sites · 0 Downtime</span>
+          </div>
+        </div>
+        <div class="case-arrow">→</div>
+      </a>
+
+      <a href="case-study-intune-mdm.html" class="case-card card-cyan fade-in">
+        <div>
+          <div class="case-number">Case Study 03 · Endpoint Management</div>
+          <div class="case-title">Enterprise Microsoft Intune MDM Rollout & Autopilot</div>
+          <div class="case-desc">Designed and deployed Microsoft Intune as the MDM platform for 200+ endpoints. Configured Windows Autopilot for zero-touch provisioning, CIS-aligned compliance policies, Conditional Access enforcement, app deployment, and mobile device MAM for iOS and Android.</div>
+          <div class="case-tags">
+            <span class="case-tag" style="background:rgba(34,211,238,0.08);border-color:rgba(34,211,238,0.25);color:#22d3ee;">Microsoft Intune</span>
+            <span class="case-tag" style="background:rgba(34,211,238,0.08);border-color:rgba(34,211,238,0.25);color:#22d3ee;">Autopilot</span>
+            <span class="case-tag" style="background:rgba(34,211,238,0.08);border-color:rgba(34,211,238,0.25);color:#22d3ee;">Conditional Access</span>
+            <span class="case-tag" style="background:rgba(34,211,238,0.08);border-color:rgba(34,211,238,0.25);color:#22d3ee;">BitLocker</span>
+            <span class="case-tag" style="background:rgba(34,211,238,0.08);border-color:rgba(34,211,238,0.25);color:#22d3ee;">200+ Endpoints</span>
+          </div>
+        </div>
+        <div class="case-arrow">→</div>
+      </a>
+
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- CERTIFICATIONS -->
+<section id="certs">
+  <div class="container">
+    <div class="section-header fade-in">
+      <div class="section-label">Credentials</div>
+      <div class="section-title">Certifications</div>
+    </div>
+    <div class="certs-grid">
+      <div class="cert-card fade-in">
+        <div class="cert-icon">☁️</div>
+        <div class="cert-name">AZ-900</div>
+        <div class="cert-issuer">Microsoft Azure Fundamentals</div>
+        <span class="cert-active">✓ Active</span>
+      </div>
+      <div class="cert-card fade-in">
+        <div class="cert-icon">💻</div>
+        <div class="cert-name">MD-102</div>
+        <div class="cert-issuer">Microsoft Endpoint Administrator</div>
+        <span class="cert-active">✓ Active</span>
+      </div>
+      <div class="cert-card fade-in">
+        <div class="cert-icon">🛡️</div>
+        <div class="cert-name">NSE 2 & 3</div>
+        <div class="cert-issuer">Fortinet Certified Associate</div>
+        <span class="cert-active">✓ Active</span>
+      </div>
+      <div class="cert-card fade-in">
+        <div class="cert-icon">📷</div>
+        <div class="cert-name">Synergis / Omnicast</div>
+        <div class="cert-issuer">Genetec Security</div>
+        <span class="cert-active">✓ Active</span>
+      </div>
+      <div class="cert-card fade-in">
+        <div class="cert-icon">🗄️</div>
+        <div class="cert-name">FileMaker Pro</div>
+        <div class="cert-issuer">App Developer & Server Admin</div>
+        <span class="cert-active">✓ Active</span>
+      </div>
+      <div class="cert-card fade-in">
+        <div class="cert-icon">📡</div>
+        <div class="cert-name">CCNA</div>
+        <div class="cert-issuer">Cisco · In Progress</div>
+        <span class="cert-progress">⟳ In Progress</span>
+      </div>
+      <div class="cert-card fade-in">
+        <div class="cert-icon">🔒</div>
+        <div class="cert-name">NSE 4 & 5</div>
+        <div class="cert-issuer">Fortinet FCP Secure Networking</div>
+        <span class="cert-progress">⟳ In Progress</span>
+      </div>
+      <div class="cert-card fade-in">
+        <div class="cert-icon">⚙️</div>
+        <div class="cert-name">AZ-104</div>
+        <div class="cert-issuer">Microsoft Azure Administrator</div>
+        <span class="cert-progress">⟳ In Progress</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="container">
+    <div class="contact-box fade-in">
+      <div class="contact-title">Let's Work Together</div>
+      <p class="contact-sub">Open to new opportunities in network engineering, systems administration, and cloud infrastructure roles.</p>
+      <div class="contact-links">
+        <a href="mailto:dossouyovosam@gmail.com" class="contact-link">
+          <span>✉</span> dossouyovosam@gmail.com
+        </a>
+        <a href="tel:6315650415" class="contact-link">
+          <span>📞</span> (631) 565-0415
+        </a>
+        <a href="https://www.linkedin.com/in/yao-dossou-yovo-094512146" target="_blank" class="contact-link">
+          <span>🔗</span> LinkedIn Profile
+        </a>
+        <a href="Yao_Dossou-Yovo_Resume_2026.pdf" class="contact-link">
+          <span>⬇</span> Download Resume
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <p>© 2026 Yao Dossou-Yovo · Network & System Engineer · Queens, NY · Built with purpose.</p>
+  </div>
+</footer>
+
+<script>
+  // Scroll-triggered fade-in
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => {
+          entry.target.classList.add('visible');
+        }, i * 80);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
