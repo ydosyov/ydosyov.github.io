@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Case Study – NYC DoE Infrastructure | Yao Dossou-Yovo</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Syne:wght@400;700;800&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0c0a14;
+    --surface: #13111e;
+    --surface2: #1c1a2e;
+    --accent: #a78bfa;
+    --accent2: #7c3aed;
+    --success: #10b981;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --border: rgba(167,139,250,0.15);
+    --font-head: 'Syne', sans-serif;
+    --font-mono: 'IBM Plex Mono', monospace;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: var(--font-mono); font-size: 14px; line-height: 1.75; min-height: 100vh; overflow-x: hidden; }
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      radial-gradient(ellipse at 80% 10%, rgba(167,139,250,0.06) 0%, transparent 50%),
+      radial-gradient(ellipse at 20% 90%, rgba(124,58,237,0.04) 0%, transparent 50%),
+      linear-gradient(rgba(167,139,250,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(167,139,250,0.025) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+    pointer-events: none; z-index: 0;
+  }
+  .container { max-width: 860px; margin: 0 auto; padding: 60px 24px 100px; position: relative; z-index: 1; }
+  .nav { margin-bottom: 40px; animation: fadeUp 0.4s ease both; }
+  .nav a { color: var(--accent); font-size: 12px; letter-spacing: 0.1em; text-decoration: none; text-transform: uppercase; }
+  .nav a:hover { text-decoration: underline; }
+  .header { border-left: 3px solid var(--accent); padding-left: 20px; margin-bottom: 56px; animation: fadeUp 0.6s ease both; }
+  .label { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); margin-bottom: 10px; }
+  h1 { font-family: var(--font-head); font-size: clamp(24px, 5vw, 40px); font-weight: 800; line-height: 1.1; color: #fff; margin-bottom: 16px; }
+  h1 span { color: var(--accent); }
+  .meta { display: flex; flex-wrap: wrap; gap: 20px; margin-top: 20px; }
+  .meta-item { display: flex; flex-direction: column; gap: 2px; }
+  .meta-key { font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); }
+  .meta-val { color: var(--text); font-size: 13px; }
+  .summary-box { background: var(--surface2); border: 1px solid var(--border); border-left: 3px solid var(--accent2); border-radius: 6px; padding: 24px 28px; margin-bottom: 48px; animation: fadeUp 0.6s 0.1s ease both; }
+  .summary-box p { color: #94a3b8; font-size: 13.5px; }
+  .section { margin-bottom: 48px; animation: fadeUp 0.6s ease both; }
+  .section-title { font-family: var(--font-head); font-size: 13px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent); margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+  .section-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+  .stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; margin-bottom: 40px; }
+  .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 20px; text-align: center; }
+  .stat-num { font-family: var(--font-head); font-size: 30px; font-weight: 800; color: var(--accent); line-height: 1; margin-bottom: 6px; }
+  .stat-desc { font-size: 11px; letter-spacing: 0.05em; color: var(--muted); text-transform: uppercase; }
+  .steps { display: flex; flex-direction: column; }
+  .step { display: grid; grid-template-columns: 48px 1fr; gap: 0 20px; }
+  .step-left { display: flex; flex-direction: column; align-items: center; }
+  .step-num { width: 36px; height: 36px; border-radius: 50%; background: var(--surface2); border: 2px solid var(--accent); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: var(--accent); flex-shrink: 0; z-index: 1; }
+  .step-line { width: 2px; flex: 1; background: var(--border); margin: 4px 0; min-height: 24px; }
+  .step:last-child .step-line { display: none; }
+  .step-body { padding: 4px 0 32px; }
+  .step-title { font-family: var(--font-head); font-size: 15px; font-weight: 700; color: #fff; margin-bottom: 8px; }
+  .step-text { color: #94a3b8; font-size: 13px; margin-bottom: 12px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .tag { background: rgba(167,139,250,0.08); border: 1px solid rgba(167,139,250,0.2); border-radius: 4px; padding: 3px 10px; font-size: 11px; color: var(--accent); letter-spacing: 0.05em; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; padding: 10px 14px; background: var(--surface2); color: var(--accent); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; border-bottom: 1px solid var(--border); }
+  td { padding: 12px 14px; border-bottom: 1px solid rgba(255,255,255,0.04); color: #94a3b8; vertical-align: top; }
+  td:first-child { color: var(--text); font-weight: 600; }
+  tr:last-child td { border-bottom: none; }
+  .lesson-box { background: rgba(16,185,129,0.07); border: 1px solid rgba(16,185,129,0.25); border-radius: 8px; padding: 22px 26px; margin-top: 8px; }
+  .lesson-box p { color: #6ee7b7; font-size: 13px; }
+  .env-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-top: 8px; }
+  .env-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 18px 20px; }
+  .env-org { font-family: var(--font-head); font-size: 13px; font-weight: 700; color: #fff; margin-bottom: 6px; }
+  .env-detail { color: #64748b; font-size: 12px; }
+  .footer { margin-top: 64px; padding-top: 24px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+  .footer-name { font-family: var(--font-head); font-size: 15px; font-weight: 700; color: #fff; }
+  .footer-contact { color: var(--muted); font-size: 12px; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+  .section:nth-child(3) { animation-delay: 0.1s; }
+  .section:nth-child(4) { animation-delay: 0.2s; }
+  .section:nth-child(5) { animation-delay: 0.3s; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="nav"><a href="index.html">← Back to Portfolio</a></div>
+
+  <div class="header">
+    <div class="label">Technical Case Study · Enterprise Field Operations</div>
+    <h1>Multi-Site <span>Network Infrastructure</span><br>& Access Control Deployment</h1>
+    <div class="meta">
+      <div class="meta-item"><span class="meta-key">Engineer</span><span class="meta-val">Yao Dossou-Yovo</span></div>
+      <div class="meta-item"><span class="meta-key">Employer</span><span class="meta-val">CCS — Queens, NY</span></div>
+      <div class="meta-item"><span class="meta-key">Clients Served</span><span class="meta-val">Northwell Health · PMI · NYC DoE</span></div>
+      <div class="meta-item"><span class="meta-key">Duration</span><span class="meta-val">Aug 2022 – Sep 2024</span></div>
+    </div>
+  </div>
+
+  <div class="summary-box">
+    <p>Over two years as an IT Support Engineer at CCS, I supported large-scale field deployments across three major client environments — Northwell Health, PMI, and the NYC Department of Education. Work spanned pre-deployment surveys, network infrastructure build-outs, Cisco switch deployments, wireless access point planning, and the integration of physical access control systems using 2N and Genetec equipment. This case study covers the full scope of that field engineering work across multiple sites simultaneously.</p>
+  </div>
+
+  <div class="stat-row">
+    <div class="stat-card"><div class="stat-num">3</div><div class="stat-desc">Major Client Orgs</div></div>
+    <div class="stat-card"><div class="stat-num">NYC</div><div class="stat-desc">Public Schools Covered</div></div>
+    <div class="stat-card"><div class="stat-num">100%</div><div class="stat-desc">Wireless Coverage Achieved</div></div>
+    <div class="stat-card"><div class="stat-num">2yr</div><div class="stat-desc">Field Engineering Tenure</div></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Client Environments</div>
+    <div class="env-grid">
+      <div class="env-card">
+        <div class="env-org">🏥 Northwell Health</div>
+        <div class="env-detail">Healthcare network infrastructure — high-compliance environment requiring structured cabling, rack deployment, and secure access integration across medical facilities.</div>
+      </div>
+      <div class="env-card">
+        <div class="env-org">🏢 PMI</div>
+        <div class="env-detail">Enterprise workstation deployments, hardware inventory management, and network closet organization across office campuses.</div>
+      </div>
+      <div class="env-card">
+        <div class="env-org">🏫 NYC Dept. of Education</div>
+        <div class="env-detail">Public school network upgrades — Cisco switch deployments, AP site surveys, and access control integration across NYC school buildings.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Scope of Work</div>
+    <table>
+      <thead><tr><th>Area</th><th>Detail</th></tr></thead>
+      <tbody>
+        <tr><td>Pre-Deployment Surveys</td><td>Hardware/software inventory, AP placement planning, network closet assessment</td></tr>
+        <tr><td>Network Infrastructure</td><td>Cisco switch deployment & configuration, rack/cabinet/cabling organization</td></tr>
+        <tr><td>Wireless Coverage</td><td>AP site surveys, full wireless coverage design and deployment proposals</td></tr>
+        <tr><td>Access Control</td><td>2N & Genetec Synergis/Omnicast integration across multiple secured sites</td></tr>
+        <tr><td>Workstation Deployment</td><td>Pre-deployment inventory, imaging, hardware/peripheral configuration at scale</td></tr>
+        <tr><td>Compliance</td><td>Secure access enforcement across NYC public school buildings</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Step-by-Step Field Execution</div>
+    <div class="steps">
+
+      <div class="step">
+        <div class="step-left"><div class="step-num">01</div><div class="step-line"></div></div>
+        <div class="step-body">
+          <div class="step-title">Pre-Deployment Survey & Inventory</div>
+          <div class="step-text">Before any equipment was shipped, I conducted on-site surveys at each location to assess existing infrastructure. This included walking network closets and IDF/MDF rooms to document existing switch stacks, patch panel organization, cable management, and available rack space. For workstation deployments, I inventoried existing hardware — model numbers, RAM, storage, OS versions — to identify machines requiring replacement or upgrade before the rollout began. At NYC DoE sites, I also surveyed floor plans to map AP placement for full wireless coverage, accounting for concrete walls, interference sources, and student density per room.</div>
+          <div class="tags"><span class="tag">Site Survey</span><span class="tag">Hardware Inventory</span><span class="tag">IDF/MDF Assessment</span><span class="tag">AP Planning</span><span class="tag">Floor Plan Mapping</span></div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-left"><div class="step-num">02</div><div class="step-line"></div></div>
+        <div class="step-body">
+          <div class="step-title">Network Closet Build-Out & Cisco Switch Deployment</div>
+          <div class="step-text">Managed the physical build-out of network closets including rack mounting, patch panel installation, structured cabling (Cat6), and cable labeling. Deployed and configured Cisco switches — setting up VLANs, trunk ports, access ports, and spanning tree configurations appropriate to each site's network design. At healthcare sites like Northwell, strict cable management standards and documentation requirements were enforced to meet facility compliance expectations. Every closet was photographed and documented before and after work was completed.</div>
+          <div class="tags"><span class="tag">Cisco Switches</span><span class="tag">VLAN Config</span><span class="tag">Structured Cabling</span><span class="tag">Rack Build-Out</span><span class="tag">Spanning Tree</span><span class="tag">Cat6</span></div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-left"><div class="step-num">03</div><div class="step-line"></div></div>
+        <div class="step-body">
+          <div class="step-title">Wireless Access Point Deployment & Coverage Validation</div>
+          <div class="step-text">Based on pre-deployment survey findings, proposed AP placement maps to achieve full wireless coverage across each site. Deployed and mounted APs at surveyed locations — ceiling-mounted in classrooms and common areas, wall-mounted in corridors. After deployment, conducted post-installation wireless surveys using site survey tools to validate signal coverage, identify dead zones, and adjust AP placement or power settings where needed. At NYC school sites this was particularly critical — students and staff rely on wireless for all classroom technology and testing systems.</div>
+          <div class="tags"><span class="tag">Wireless Survey</span><span class="tag">AP Deployment</span><span class="tag">Coverage Validation</span><span class="tag">Signal Optimization</span><span class="tag">NYC Schools</span></div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-left"><div class="step-num">04</div><div class="step-line"></div></div>
+        <div class="step-body">
+          <div class="step-title">Access Control System Integration — 2N & Genetec</div>
+          <div class="step-text">Integrated physical access control systems across multiple secured sites using 2N intercom/door entry hardware and Genetec Synergis (access control) and Omnicast (IP video surveillance) software platforms. Work included mounting and wiring 2N door units, enrolling door controllers into the Genetec Synergis platform, configuring access levels and cardholder permissions, and integrating camera feeds into Omnicast. At NYC public school sites, this was tied directly to safety compliance requirements — ensuring only authorized personnel could access restricted areas and that all entry points were monitored. Holds Genetec Synergis and Omnicast certifications from this work.</div>
+          <div class="tags"><span class="tag">Genetec Synergis</span><span class="tag">Genetec Omnicast</span><span class="tag">2N Hardware</span><span class="tag">Access Control</span><span class="tag">IP Cameras</span><span class="tag">School Safety</span></div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-left"><div class="step-num">05</div><div class="step-line"></div></div>
+        <div class="step-body">
+          <div class="step-title">Large-Scale Workstation Deployment</div>
+          <div class="step-text">Executed workstation deployments at scale across Northwell and PMI sites — unboxing, imaging, and configuring hardware including desktops, laptops, monitors, and peripherals. Used standardized imaging processes to ensure consistent OS and software configurations across all deployed machines. Coordinated with end users and department heads to schedule deployments with minimal disruption to clinical and office operations. At Northwell specifically, deployments had to account for clinical workflows — machines in patient-facing areas required specific software configurations and had strict change window requirements.</div>
+          <div class="tags"><span class="tag">Workstation Imaging</span><span class="tag">Hardware Deployment</span><span class="tag">Peripheral Config</span><span class="tag">Clinical Environment</span><span class="tag">Change Windows</span></div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-left"><div class="step-num">06</div><div class="step-line"></div></div>
+        <div class="step-body">
+          <div class="step-title">Multi-Site Coordination & Documentation</div>
+          <div class="step-text">Managing deployments across three concurrent client environments required tight scheduling, clear handoff documentation, and consistent communication with both CCS project managers and client site contacts. Maintained detailed site logs for each location including equipment serial numbers, port mappings, AP placement diagrams, and access control door assignments. This documentation became the baseline reference for ongoing support and future expansion at each site — reducing repeat site visits and enabling remote troubleshooting when issues arose post-deployment.</div>
+          <div class="tags"><span class="tag">Multi-Site Mgmt</span><span class="tag">Site Documentation</span><span class="tag">Port Mapping</span><span class="tag">Project Coordination</span><span class="tag">Handoff Docs</span></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Outcome & Lessons Learned</div>
+    <div class="lesson-box">
+      <p>Two years of multi-client field engineering built a foundation that pure remote/MSP work rarely provides — the ability to assess a physical environment quickly, translate what you see into a structured deployment plan, and execute reliably across environments with completely different compliance requirements (healthcare vs. education vs. enterprise). The access control work in particular — earning Genetec Synergis and Omnicast certifications — added a physical security dimension to the resume that few network engineers carry. Key lesson: documentation discipline in field work is as important as the technical work itself. A well-documented site saves hours on every future visit.</p>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div><div class="footer-name">Yao Dossou-Yovo</div><div class="footer-contact">Network & System Engineer · Queens, NY</div></div>
+    <div class="footer-contact">dossouyovosam@gmail.com · 631-565-0415</div>
+  </div>
+</div>
+</body>
+</html>
