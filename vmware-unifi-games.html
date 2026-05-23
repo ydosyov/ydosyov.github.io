@@ -281,6 +281,9 @@ nav .inner{max-width:1100px;margin:0 auto;padding:0 24px;display:flex;justify-co
     <button class="track-btn track-speed" onclick="switchTrack('speed',this)">
       <span class="track-icon">⚡</span> Speed Round
     </button>
+    <button class="track-btn" style="border-color:rgba(52,211,153,0.3);color:#34d399;background:rgba(52,211,153,0.08);" onclick="switchTrack('vislab',this)">
+      <span class="track-icon">🗺️</span> Visual Lab
+    </button>
   </div>
 
   <!-- ═══════════════════════════════════════════════════ -->
@@ -658,10 +661,62 @@ nav .inner{max-width:1100px;margin:0 auto;padding:0 24px;display:flex;justify-co
 
 </div><!-- container -->
 
+<!-- VISUAL LAB -->
+<div id="track-vislab" class="game-area">
+<style>
+.vlab-wrap{background:var(--surface);border:1px solid rgba(52,211,153,0.15);border-radius:16px;overflow:hidden;margin-bottom:32px;}
+.vlab-topbar{padding:16px 24px;border-bottom:1px solid rgba(52,211,153,0.12);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;}
+.vlab-title{font-family:var(--font-head);font-size:16px;font-weight:800;color:#fff;}
+.vlab-tabs-row{display:flex;gap:6px;flex-wrap:wrap;}
+.vlab-tab{padding:7px 14px;border-radius:6px;font-size:11px;letter-spacing:0.06em;text-transform:uppercase;cursor:pointer;border:1px solid rgba(255,255,255,0.08);color:var(--muted);background:transparent;font-family:var(--font-mono);transition:all 0.2s;}
+.vlab-tab:hover,.vlab-tab.active{background:rgba(52,211,153,0.1);border-color:rgba(52,211,153,0.4);color:#34d399;}
+.vlab-canvas-area{position:relative;width:100%;height:520px;background:#020508;overflow:hidden;cursor:default;}
+.vlab-canvas-area canvas{position:absolute;top:0;left:0;}
+.vlab-legend{padding:14px 20px;border-top:1px solid rgba(52,211,153,0.1);display:flex;flex-wrap:wrap;gap:16px;align-items:center;}
+.vlab-legend-item{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);}
+.vlab-legend-dot{width:10px;height:10px;border-radius:50%;}
+.vlab-controls{padding:12px 20px;border-top:1px solid rgba(52,211,153,0.08);display:flex;gap:8px;flex-wrap:wrap;}
+.vlab-ctrl-btn{padding:7px 14px;border-radius:6px;font-family:var(--font-mono);font-size:11px;letter-spacing:0.06em;cursor:pointer;border:1px solid rgba(52,211,153,0.25);color:#34d399;background:rgba(52,211,153,0.06);text-transform:uppercase;transition:all 0.2s;}
+.vlab-ctrl-btn:hover{background:rgba(52,211,153,0.15);}
+.vlab-ctrl-btn.vm-ctrl{border-color:rgba(96,127,255,0.3);color:var(--vm);background:rgba(96,127,255,0.06);}
+.vlab-ctrl-btn.vm-ctrl:hover{background:rgba(96,127,255,0.15);}
+.vlab-ctrl-btn.uni-ctrl{border-color:rgba(0,134,255,0.3);color:var(--uni);background:rgba(0,134,255,0.06);}
+.vlab-ctrl-btn.uni-ctrl:hover{background:rgba(0,134,255,0.15);}
+.node-tooltip{position:absolute;background:#0d1520;border:1px solid rgba(52,211,153,0.3);border-radius:8px;padding:10px 14px;font-size:11px;line-height:1.6;pointer-events:none;z-index:10;display:none;max-width:220px;}
+.node-tooltip strong{color:#34d399;display:block;margin-bottom:4px;font-size:12px;}
+.node-tooltip span{color:#94a3b8;}
+.vlab-status{padding:10px 20px;border-top:1px solid rgba(52,211,153,0.06);font-size:11px;color:var(--muted);font-family:var(--font-mono);}
+.vlab-status span{color:#34d399;}
+</style>
+
+<div class="section-eyebrow" style="color:#34d399;margin-bottom:8px;display:flex;align-items:center;gap:10px;font-size:11px;letter-spacing:0.2em;text-transform:uppercase;">Visual Lab<span style="flex:1;height:1px;background:linear-gradient(90deg,rgba(52,211,153,0.3),transparent);"></span></div>
+<div class="section-heading">Interactive Network & Infrastructure Diagrams</div>
+
+<div class="vlab-wrap">
+  <div class="vlab-topbar">
+    <div class="vlab-title">🗺️ Visual Lab — Click nodes to inspect</div>
+    <div class="vlab-tabs-row">
+      <button class="vlab-tab active" onclick="loadDiagram('vmware-cluster')">🖥️ VMware Cluster</button>
+      <button class="vlab-tab" onclick="loadDiagram('vmware-storage')">💾 Storage Architecture</button>
+      <button class="vlab-tab" onclick="loadDiagram('unifi-network')">🔷 UniFi Network</button>
+      <button class="vlab-tab" onclick="loadDiagram('unifi-vlan')">🔀 VLAN Topology</button>
+    </div>
+  </div>
+  <div class="vlab-canvas-area" id="vlab-canvas-area">
+    <canvas id="vlab-canvas"></canvas>
+    <div class="node-tooltip" id="node-tooltip"></div>
+  </div>
+  <div class="vlab-controls" id="vlab-controls"></div>
+  <div class="vlab-legend" id="vlab-legend"></div>
+  <div class="vlab-status" id="vlab-status">Click any node to inspect its details</div>
+</div>
+</div>
+<!-- END VISUAL LAB -->
+
 <!-- SCENARIO MODAL -->
 <div class="sc-modal-overlay" id="sc-modal-overlay">
   <div class="sc-modal" id="sc-modal-inner">
-    <!-- populated by JS -->
+    <div id="sc-modal-content"></div>
     <button class="sc-modal-close" id="sc-modal-close" onclick="closeScenario()">Close ✕</button>
   </div>
 </div>
@@ -942,11 +997,15 @@ function openScenario(id){
   if(!sc)return;
   const isUni=sc.brand==='uni';
   const modal=document.getElementById('sc-modal-inner');
+  const closeBtn=document.getElementById('sc-modal-close');
+  const content=document.getElementById('sc-modal-content');
   const circleClass=isUni?'uni-circle':'vm-circle';
   const codeClass=isUni?'uni-code':'';
+  // Update modal and close button classes
   modal.className=`sc-modal${isUni?' uni-modal':''}`;
-  document.getElementById('sc-modal-close').className=`sc-modal-close${isUni?' uni-close':''}`;
-  modal.innerHTML=`
+  closeBtn.className=`sc-modal-close${isUni?' uni-close':''}`;
+  // Only replace content, never the close button
+  content.innerHTML=`
     <div class="sc-modal-header">
       <div class="sc-modal-badge${isUni?' uni-badge':''}">${isUni?'🔷 UniFi':'🖥️ VMware'} — Deployment Playbook</div>
       <div class="sc-modal-title">${sc.title}</div>
@@ -963,7 +1022,6 @@ function openScenario(id){
         </div>
       `).join('')}
     </div>
-    <button class="sc-modal-close${isUni?' uni-close':''}" onclick="closeScenario()">Close ✕</button>
   `;
   document.getElementById('sc-modal-overlay').classList.add('open');
   document.body.style.overflow='hidden';
@@ -1050,6 +1108,396 @@ function sp2Reset(){
   document.getElementById('sp2-ring').style.strokeDashoffset='0';
   document.getElementById('sp2-ring').style.stroke='var(--pink)';
 }
+
+// ═══════════════════════════════════════════════════
+// VISUAL LAB ENGINE
+// ═══════════════════════════════════════════════════
+const VLab = {
+  canvas: null, ctx: null, nodes: [], links: [], packets: [],
+  animFrame: null, hoveredNode: null, selectedNode: null,
+  currentDiagram: 'vmware-cluster', W: 0, H: 0,
+
+  diagrams: {
+    'vmware-cluster': {
+      legend: [{color:'#607fff',label:'ESXi Host'},{color:'#34d399',label:'vCenter'},{color:'#f59e0b',label:'VM'},{color:'#f97316',label:'Storage'},{color:'#a78bfa',label:'vSwitch'}],
+      controls: [
+        {label:'▶ Start vMotion', cls:'vm-ctrl', action:'vmotion'},
+        {label:'⚡ Trigger HA', cls:'vm-ctrl', action:'ha'},
+        {label:'⚖️ Run DRS', cls:'vm-ctrl', action:'drs'},
+        {label:'📸 Take Snapshot', cls:'vm-ctrl', action:'snapshot'},
+      ],
+      build(W,H){
+        const nodes=[], links=[];
+        // vCenter
+        nodes.push({id:'vc',x:W/2,y:60,r:28,color:'#34d399',label:'vCenter\nServer',icon:'📊',type:'vcenter',
+          info:{name:'vCenter Server 8.0',role:'Management & Orchestration',ip:'10.10.0.5',services:'vpxd, SSO, Inventory',note:'Manages all ESXi hosts. Loss of vCenter does not stop running VMs.'}});
+        // ESXi Hosts
+        const hostData=[
+          {id:'h1',x:W*0.18,y:220,label:'ESXi\nHost 01',ip:'10.10.0.11',cpu:'2.8/32 GHz',ram:'51/128 GB',vms:['vm1','vm2','vm3']},
+          {id:'h2',x:W*0.5,y:220,label:'ESXi\nHost 02',ip:'10.10.0.12',cpu:'14.1/32 GHz',ram:'89/128 GB',vms:['vm4','vm5']},
+          {id:'h3',x:W*0.82,y:220,label:'ESXi\nHost 03',ip:'10.10.0.13',cpu:'8.3/32 GHz',ram:'62/128 GB',vms:['vm6','vm7']},
+        ];
+        hostData.forEach(h=>{
+          nodes.push({id:h.id,x:h.x,y:h.y,r:32,color:'#607fff',label:h.label,icon:'🖥️',type:'esxi',
+            info:{name:h.label.replace('\n',' '),role:'ESXi 8.0 Hypervisor',ip:h.ip,cpu:h.cpu,memory:h.ram,note:'Type-1 bare-metal hypervisor running VMs directly on hardware.'}});
+          links.push({from:'vc',to:h.id,color:'rgba(52,211,153,0.4)',dashed:true,label:'mgmt'});
+        });
+        // vSwitches
+        const vsData=[{id:'vs1',x:W*0.18,y:370,hid:'h1'},{id:'vs2',x:W*0.5,y:370,hid:'h2'},{id:'vs3',x:W*0.82,y:370,hid:'h3'}];
+        vsData.forEach(v=>{
+          nodes.push({id:v.id,x:v.x,y:v.y,r:20,color:'#a78bfa',label:'vSwitch',icon:'🔀',type:'vswitch',
+            info:{name:'vSphere Standard Switch',role:'Layer 2 Virtual Switch',ports:'128 ports',vlans:'VM Network, vMotion, Mgmt',note:'Connects VMs to physical network via vmnic uplinks. Use vDS for centralized management.'}});
+          links.push({from:v.hid,to:v.id,color:'rgba(167,139,250,0.5)',dashed:false});
+        });
+        // VMs
+        const vmData=[
+          {id:'vm1',x:W*0.08,y:460,hid:'h1',name:'DC01',os:'Windows Server 2022',cpu:'4 vCPU',ram:'16 GB',status:'Running'},
+          {id:'vm2',x:W*0.18,y:460,hid:'h1',name:'WEB01',os:'Ubuntu 22.04',cpu:'2 vCPU',ram:'8 GB',status:'Running'},
+          {id:'vm3',x:W*0.28,y:460,hid:'h1',name:'SQL01',os:'Windows Server 2022',cpu:'8 vCPU',ram:'32 GB',status:'Running'},
+          {id:'vm4',x:W*0.44,y:460,hid:'h2',name:'APP01',os:'RHEL 9',cpu:'4 vCPU',ram:'16 GB',status:'Running'},
+          {id:'vm5',x:W*0.56,y:460,hid:'h2',name:'TEST01',os:'Windows 11',cpu:'2 vCPU',ram:'4 GB',status:'Powered Off'},
+          {id:'vm6',x:W*0.76,y:460,hid:'h3',name:'FILE01',os:'Windows Server 2022',cpu:'4 vCPU',ram:'16 GB',status:'Running'},
+          {id:'vm7',x:W*0.88,y:460,hid:'h3',name:'MON01',os:'Ubuntu 22.04',cpu:'2 vCPU',ram:'8 GB',status:'Running'},
+        ];
+        vmData.forEach(v=>{
+          const off=v.status==='Powered Off';
+          nodes.push({id:v.id,x:v.x,y:v.y,r:18,color:off?'#475569':'#f59e0b',label:v.name,icon:'💻',type:'vm',
+            info:{name:v.name,role:'Virtual Machine',os:v.os,cpu:v.cpu,memory:v.ram,status:v.status,note:off?'Powered off — no resources consumed.':'Running on '+hostData.find(h=>h.vms.includes(v.id))?.label.replace('\n',' ')}});
+          links.push({from:v.hid,to:v.id,color:off?'rgba(71,85,105,0.4)':'rgba(245,158,11,0.4)',dashed:false});
+        });
+        // Shared storage
+        nodes.push({id:'ds1',x:W*0.35,y:130,r:24,color:'#f97316',label:'Shared\nStorage',icon:'💾',type:'storage',
+          info:{name:'DS-SSD-01',role:'VMFS 6 Shared Datastore',capacity:'4 TB',free:'1.87 TB',type:'iSCSI / NFS',note:'Shared by all hosts — required for vMotion, HA, and DRS to function.'}});
+        nodes.push({id:'ds2',x:W*0.65,y:130,r:24,color:'#f97316',label:'NFS\nDatastore',icon:'💾',type:'storage',
+          info:{name:'DS-NFS-01',role:'NFS v4.1 Datastore',capacity:'8 TB',free:'4.8 TB',type:'NFS over 10GbE',note:'Network-attached storage — lower latency storage for dev/test VMs.'}});
+        hostData.forEach(h=>{
+          links.push({from:h.id,to:'ds1',color:'rgba(249,115,22,0.25)',dashed:true,label:'storage'});
+          links.push({from:h.id,to:'ds2',color:'rgba(249,115,22,0.15)',dashed:true});
+        });
+        return {nodes,links};
+      }
+    },
+    'vmware-storage': {
+      legend:[{color:'#f97316',label:'Datastore'},{color:'#607fff',label:'ESXi Host'},{color:'#f59e0b',label:'VMDK'},{color:'#34d399',label:'Storage Array'},{color:'#a78bfa',label:'Network'}],
+      controls:[
+        {label:'💾 Create VMDK',cls:'vm-ctrl',action:'create-vmdk'},
+        {label:'📸 Snapshot',cls:'vm-ctrl',action:'snapshot'},
+        {label:'🔄 Storage vMotion',cls:'vm-ctrl',action:'svmotion'},
+      ],
+      build(W,H){
+        const nodes=[],links=[];
+        // Storage array
+        nodes.push({id:'san',x:W/2,y:55,r:30,color:'#34d399',label:'Storage\nArray',icon:'🗄️',type:'san',
+          info:{name:'NetApp/Pure Storage Array',role:'Centralized Storage',protocols:'iSCSI, NFS, FC',capacity:'100 TB raw',note:'Enterprise storage array presenting LUNs/NFS exports to ESXi hosts via storage network.'}});
+        // Network fabric
+        nodes.push({id:'sw-stor',x:W/2,y:170,r:22,color:'#a78bfa',label:'Storage\nSwitch',icon:'🔀',type:'switch',
+          info:{name:'10GbE Storage Switch',role:'Dedicated Storage Fabric',speed:'10 GbE / 25 GbE',vlans:'iSCSI VLAN 100, NFS VLAN 101',note:'Dedicated storage network — never share with VM traffic. MTU 9000 (Jumbo Frames) required for iSCSI.'}});
+        links.push({from:'san',to:'sw-stor',color:'rgba(52,211,153,0.5)',dashed:false,label:'10GbE'});
+        // ESXi hosts with VMkernel
+        [{id:'eh1',x:W*0.2,y:290,label:'ESXi 01'},{id:'eh2',x:W*0.5,y:290,label:'ESXi 02'},{id:'eh3',x:W*0.8,y:290,label:'ESXi 03'}].forEach(h=>{
+          nodes.push({id:h.id,x:h.x,y:h.y,r:28,color:'#607fff',label:h.label,icon:'🖥️',type:'esxi',
+            info:{name:h.label,role:'ESXi Storage Client',vmkernel:'vmk2 (iSCSI) + vmk3 (NFS)',mtu:'9000 Jumbo Frames',note:'Each host has dedicated VMkernel adapters for storage traffic, separate from management and vMotion.'}});
+          links.push({from:'sw-stor',to:h.id,color:'rgba(167,139,250,0.4)',dashed:false});
+        });
+        // Datastores
+        [{id:'vmfs1',x:W*0.15,y:430,label:'VMFS-01\n(SSD)',type:'SSD'},{id:'vmfs2',x:W*0.38,y:430,label:'VMFS-02\n(SSD)',type:'SSD'},{id:'nfs1',x:W*0.62,y:430,label:'NFS-Dev\n(HDD)',type:'NFS'},{id:'nfs2',x:W*0.85,y:430,label:'NFS-Archive',type:'NFS'}].forEach(d=>{
+          nodes.push({id:d.id,x:d.x,y:d.y,r:22,color:'#f97316',label:d.label,icon:'💾',type:'datastore',
+            info:{name:d.label.replace('\n',' '),role:d.type+' Datastore',format:d.type==='NFS'?'NFS v4.1':'VMFS 6',provisioning:'Thin & Thick supported',note:d.type==='SSD'?'Flash-backed — ideal for prod VMs. Low latency.':'Spinning disk — suitable for dev/archive.'}});
+        });
+        // VMDKs
+        [{id:'vd1',x:W*0.08,y:490,ds:'vmfs1',name:'DC01.vmdk'},{id:'vd2',x:W*0.22,y:490,ds:'vmfs1',name:'SQL01.vmdk'},{id:'vd3',x:W*0.38,y:490,ds:'vmfs2',name:'WEB01.vmdk'},{id:'vd4',x:W*0.62,y:490,ds:'nfs1',name:'TEST.vmdk'}].forEach(v=>{
+          nodes.push({id:v.id,x:v.x,y:v.y,r:14,color:'#f59e0b',label:v.name,icon:'📁',type:'vmdk',
+            info:{name:v.name,role:'Virtual Disk (VMDK)',format:'Eager-Zeroed Thick (prod) / Thin (dev)',note:'VMDK is the VM disk file. Pair with VMX config file. Keep snapshots short-lived — delta chains degrade I/O.'}});
+          links.push({from:v.ds,to:v.id,color:'rgba(245,158,11,0.35)',dashed:false});
+        });
+        ['eh1','eh2','eh3'].forEach(h=>{['vmfs1','vmfs2','nfs1','nfs2'].forEach(d=>{links.push({from:h,to:d,color:'rgba(249,115,22,0.12)',dashed:true});});});
+        return {nodes,links};
+      }
+    },
+    'unifi-network': {
+      legend:[{color:'#0086ff',label:'UniFi Gateway'},{color:'#34d399',label:'Switch'},{color:'#f59e0b',label:'Access Point'},{color:'#f97316',label:'Internet/ISP'},{color:'#a78bfa',label:'Clients'}],
+      controls:[
+        {label:'📡 Adopt AP',cls:'uni-ctrl',action:'adopt'},
+        {label:'🔄 WAN Failover',cls:'uni-ctrl',action:'failover'},
+        {label:'⚡ Restart AP',cls:'uni-ctrl',action:'restart-ap'},
+        {label:'📊 Show Stats',cls:'uni-ctrl',action:'stats'},
+      ],
+      build(W,H){
+        const nodes=[],links=[];
+        // Internet
+        nodes.push({id:'inet',x:W/2,y:45,r:26,color:'#f97316',label:'Internet',icon:'🌐',type:'internet',
+          info:{name:'Internet / ISP',role:'WAN Uplink x2',wan1:'Fiber — 1Gbps (Primary)',wan2:'LTE — 100Mbps (Failover)',note:'Dual-WAN configured on UDM-Pro. Automatic failover when primary WAN fails ping health checks.'}});
+        // UDM Pro
+        nodes.push({id:'udm',x:W/2,y:150,r:30,color:'#0086ff',label:'UDM-Pro\nGateway',icon:'🔷',type:'gateway',
+          info:{name:'UniFi Dream Machine Pro',role:'Gateway + Controller',ip:'10.10.1.1',wan:'Dual-WAN Failover',features:'IDS/IPS, Traffic Rules, Guest Portal, DPI',note:'Runs UniFi Network Application — manages all APs and switches on-site. Also handles routing, firewall, VPN.'}});
+        links.push({from:'inet',to:'udm',color:'rgba(249,115,22,0.6)',dashed:false,label:'WAN1/2'});
+        // Core switch
+        nodes.push({id:'sw-core',x:W/2,y:270,r:24,color:'#34d399',label:'USW-Pro\nCore',icon:'🔌',type:'switch',
+          info:{name:'USW-Pro-48 Core Switch',role:'Layer 3 Core Switch',ports:'48x GbE + 4x SFP+',vlans:'Trunk all VLANs to UDM + APs',note:'Central switching fabric. Tagged (trunk) uplinks to UDM and each AP. Access ports to wired devices.'}});
+        links.push({from:'udm',to:'sw-core',color:'rgba(0,134,255,0.5)',dashed:false,label:'1GbE trunk'});
+        // Access switches
+        [{id:'sw-fl1',x:W*0.25,y:380,label:'USW-24\nFloor 1'},{id:'sw-fl2',x:W*0.75,y:380,label:'USW-24\nFloor 2'}].forEach(s=>{
+          nodes.push({id:s.id,x:s.x,y:s.y,r:20,color:'#34d399',label:s.label,icon:'🔌',type:'switch',
+            info:{name:s.label.replace('\n',' '),role:'Access Switch',ports:'24x GbE PoE',poe:'PoE+ 30W per port for APs',note:'Provides PoE power and trunk connectivity to floor APs. Connected to core via SFP+ uplink.'}});
+          links.push({from:'sw-core',to:s.id,color:'rgba(52,211,153,0.35)',dashed:false});
+        });
+        // APs
+        [{id:'ap1',x:W*0.12,y:470,sw:'sw-fl1',loc:'Office A'},{id:'ap2',x:W*0.25,y:470,sw:'sw-fl1',loc:'Lobby'},{id:'ap3',x:W*0.38,y:470,sw:'sw-fl1',loc:'Conf Room'},{id:'ap4',x:W*0.62,y:470,sw:'sw-fl2',loc:'Office B'},{id:'ap5',x:W*0.75,y:470,sw:'sw-fl2',loc:'Break Room'},{id:'ap6',x:W*0.88,y:470,sw:'sw-fl2',loc:'Warehouse'}].forEach(a=>{
+          nodes.push({id:a.id,x:a.x,y:a.y,r:16,color:'#f59e0b',label:a.loc,icon:'📡',type:'ap',
+            info:{name:'U6-Pro — '+a.loc,role:'Wi-Fi 6 Access Point',radio:'5GHz: 4x4 MIMO + 2.4GHz: 2x2',clients:'12-20 clients',features:'802.11r/k/v, OFDMA, WPA3',note:'PoE-powered from '+a.sw+'. Trunk port carries all VLAN tags. APs managed centrally by UDM-Pro controller.'}});
+          links.push({from:a.sw,to:a.id,color:'rgba(245,158,11,0.35)',dashed:false});
+        });
+        // Clients sample
+        [{id:'cl1',x:W*0.08,y:500,ap:'ap1',type:'laptop'},{id:'cl2',x:W*0.16,y:500,ap:'ap1',type:'phone'},{id:'cl3',x:W*0.5,y:150,ap:'udm',type:'server',wired:true}].forEach(c=>{
+          nodes.push({id:c.id,x:c.x,y:c.y,r:11,color:'#a78bfa',label:c.type,icon:c.type==='laptop'?'💻':c.type==='phone'?'📱':'🖥️',type:'client',
+            info:{name:c.type.charAt(0).toUpperCase()+c.type.slice(1)+' Client',role:'End Device',connection:c.wired?'Wired (GbE)':'Wireless — 5GHz',ip:'DHCP assigned',note:c.wired?'Wired client — direct switch port connection.':'Associated to nearest AP using 802.11r fast roaming.'}});
+          links.push({from:c.ap,to:c.id,color:'rgba(167,139,250,0.25)',dashed:c.wired?false:true});
+        });
+        return {nodes,links};
+      }
+    },
+    'unifi-vlan': {
+      legend:[{color:'#0086ff',label:'VLAN 10 Corporate'},{color:'#34d399',label:'VLAN 20 Guest'},{color:'#f97316',label:'VLAN 30 IoT'},{color:'#a78bfa',label:'VLAN 40 Mgmt'},{color:'#f59e0b',label:'Gateway / Firewall'}],
+      controls:[
+        {label:'🔥 Add Firewall Rule',cls:'uni-ctrl',action:'firewall'},
+        {label:'🔀 Add VLAN',cls:'uni-ctrl',action:'add-vlan'},
+        {label:'🚫 Test Isolation',cls:'uni-ctrl',action:'isolate'},
+      ],
+      build(W,H){
+        const nodes=[],links=[];
+        // Gateway/firewall center
+        nodes.push({id:'gw',x:W/2,y:60,r:28,color:'#f59e0b',label:'UDM-Pro\nFirewall',icon:'🛡️',type:'firewall',
+          info:{name:'UDM-Pro Layer 3 Router',role:'Inter-VLAN Routing + Firewall',vlans:'10, 20, 30, 40',rules:'Deny IoT→Corp, Deny Guest→Corp, Deny Guest→IoT',note:'All inter-VLAN traffic passes through here. LAN-In firewall rules enforce isolation between VLANs.'}});
+        // VLANs as cloud shapes
+        const vlans=[
+          {id:'v10',x:W*0.18,y:230,color:'#0086ff',label:'VLAN 10\nCorporate',subnet:'10.10.10.0/24',gw:'10.10.10.1',desc:'Main corporate LAN. Full internet access. Can reach all internal resources.'},
+          {id:'v20',x:W*0.82,y:230,color:'#34d399',label:'VLAN 20\nGuest',subnet:'10.10.20.0/24',gw:'10.10.20.1',desc:'Guest Wi-Fi isolation. Internet only. Blocked from Corp and IoT. Portal authentication required.'},
+          {id:'v30',x:W*0.5,y:350,color:'#f97316',label:'VLAN 30\nIoT',subnet:'10.10.30.0/24',gw:'10.10.30.1',desc:'Smart devices, cameras, printers. Blocked from Corporate. Internet allowed. Isolated for security.'},
+          {id:'v40',x:W*0.18,y:430,color:'#a78bfa',label:'VLAN 40\nManagement',subnet:'10.10.40.0/24',gw:'10.10.40.1',desc:'Network gear management. APs, switches, UDM. Restricted access — only IT admins. No client devices.'},
+        ];
+        vlans.forEach(v=>{
+          nodes.push({id:v.id,x:v.x,y:v.y,r:34,color:v.color,label:v.label,icon:'🔲',type:'vlan',
+            info:{name:v.label.replace('\n',' '),role:'Virtual LAN Segment',subnet:v.subnet,gateway:v.gw,note:v.desc}});
+          links.push({from:'gw',to:v.id,color:v.color.replace(')',',0.35)').replace('rgb','rgba'),dashed:false,label:'L3 route'});
+        });
+        // Devices per VLAN
+        [{id:'d-corp1',x:W*0.08,y:320,vlan:'v10',icon:'💻',n:'Workstation'},{id:'d-corp2',x:W*0.18,y:330,vlan:'v10',icon:'🖥️',n:'Server'},{id:'d-corp3',x:W*0.28,y:320,vlan:'v10',icon:'🖨️',n:'Corp Printer'}].forEach(d=>{ nodes.push({id:d.id,x:d.x,y:d.y,r:13,color:'#0086ff',label:d.n,icon:d.icon,type:'device',info:{name:d.n,role:'Corporate Device',vlan:'VLAN 10 — Corporate',access:'Full LAN + Internet',note:'Full trust zone. Can access all internal resources and internet.'}}); links.push({from:'v10',to:d.id,color:'rgba(0,134,255,0.3)',dashed:false}); });
+        [{id:'d-guest1',x:W*0.76,y:320,vlan:'v20',icon:'📱',n:'Guest Phone'},{id:'d-guest2',x:W*0.88,y:310,vlan:'v20',icon:'💻',n:'Guest Laptop'}].forEach(d=>{ nodes.push({id:d.id,x:d.x,y:d.y,r:13,color:'#34d399',label:d.n,icon:d.icon,type:'device',info:{name:d.n,role:'Guest Device',vlan:'VLAN 20 — Guest',access:'Internet only',note:'Isolated from corporate and IoT. Bandwidth limited. Portal auth required.'}}); links.push({from:'v20',to:d.id,color:'rgba(52,211,153,0.3)',dashed:false}); });
+        [{id:'d-iot1',x:W*0.38,y:440,vlan:'v30',icon:'📷',n:'IP Camera'},{id:'d-iot2',x:W*0.5,y:455,vlan:'v30',icon:'💡',n:'Smart Light'},{id:'d-iot3',x:W*0.62,y:440,vlan:'v30',icon:'🖨️',n:'IoT Printer'}].forEach(d=>{ nodes.push({id:d.id,x:d.x,y:d.y,r:13,color:'#f97316',label:d.n,icon:d.icon,type:'device',info:{name:d.n,role:'IoT Device',vlan:'VLAN 30 — IoT',access:'Internet + limited internal',note:'Segmented for security. Compromise of IoT device cannot reach corporate network.'}}); links.push({from:'v30',to:d.id,color:'rgba(249,115,22,0.3)',dashed:false}); });
+        // Block rules visualized
+        [{from:'v30',to:'v10'},{from:'v20',to:'v10'},{from:'v20',to:'v30'}].forEach(r=>{ links.push({from:r.from,to:r.to,color:'rgba(239,68,68,0.35)',dashed:true,label:'🚫 blocked',blocked:true}); });
+        return {nodes,links};
+      }
+    }
+  },
+
+  init(){
+    this.canvas = document.getElementById('vlab-canvas');
+    this.ctx = this.canvas.getContext('2d');
+    this.resize();
+    this.loadDiagram('vmware-cluster');
+    this.canvas.addEventListener('mousemove', e=>this.onMouseMove(e));
+    this.canvas.addEventListener('click', e=>this.onClick(e));
+    window.addEventListener('resize', ()=>{ this.resize(); this.loadDiagram(this.currentDiagram); });
+  },
+
+  resize(){
+    const area = document.getElementById('vlab-canvas-area');
+    this.W = area.clientWidth;
+    this.H = area.clientHeight;
+    this.canvas.width = this.W;
+    this.canvas.height = this.H;
+  },
+
+  loadDiagram(id){
+    this.currentDiagram = id;
+    cancelAnimationFrame(this.animFrame);
+    this.packets = [];
+    this.hoveredNode = null;
+    this.selectedNode = null;
+    document.getElementById('node-tooltip').style.display = 'none';
+    const def = this.diagrams[id];
+    const built = def.build(this.W, this.H);
+    this.nodes = built.nodes;
+    this.links = built.links;
+    // Legend
+    document.getElementById('vlab-legend').innerHTML = def.legend.map(l=>`<div class="vlab-legend-item"><div class="vlab-legend-dot" style="background:${l.color}"></div>${l.label}</div>`).join('');
+    // Controls
+    document.getElementById('vlab-controls').innerHTML = (def.controls||[]).map(c=>`<button class="vlab-ctrl-btn ${c.cls}" onclick="vlabAction('${id}','${c.action}')">${c.label}</button>`).join('');
+    document.getElementById('vlab-status').innerHTML = 'Click any node to inspect · Hover to highlight connections';
+    this.draw();
+    // Highlight tabs
+    document.querySelectorAll('.vlab-tab').forEach(t=>{ t.classList.toggle('active', t.textContent.toLowerCase().includes(id.split('-')[0])||t.getAttribute('onclick')?.includes(id)); });
+  },
+
+  getNodeAt(mx,my){
+    return this.nodes.find(n=>Math.hypot(n.x-mx,n.y-my)<n.r+6)||null;
+  },
+
+  onMouseMove(e){
+    const rect=this.canvas.getBoundingClientRect();
+    const mx=e.clientX-rect.left, my=e.clientY-rect.top;
+    const node=this.getNodeAt(mx,my);
+    this.hoveredNode=node;
+    this.canvas.style.cursor=node?'pointer':'default';
+    const tip=document.getElementById('node-tooltip');
+    if(node){
+      const i=node.info;
+      let html=`<strong>${node.icon} ${i.name}</strong>`;
+      const skip=['name','note'];
+      Object.entries(i).filter(([k])=>!skip.includes(k)).forEach(([k,v])=>{ html+=`<span><b style="color:#cbd5e1">${k}:</b> ${v}</span><br/>`; });
+      if(i.note) html+=`<span style="color:#64748b;font-style:italic">${i.note}</span>`;
+      tip.innerHTML=html;
+      tip.style.display='block';
+      const tx=Math.min(mx+14, this.W-230);
+      const ty=Math.max(0, Math.min(my-20, this.H-140));
+      tip.style.left=tx+'px'; tip.style.top=ty+'px';
+    } else { tip.style.display='none'; }
+    this.draw();
+  },
+
+  onClick(e){
+    const rect=this.canvas.getBoundingClientRect();
+    const mx=e.clientX-rect.left, my=e.clientY-rect.top;
+    const node=this.getNodeAt(mx,my);
+    this.selectedNode = (this.selectedNode?.id===node?.id) ? null : node;
+    if(node){
+      const i=node.info;
+      let status=`<span>${node.icon} ${i.name}</span>`;
+      if(i.status) status+=` &nbsp;|&nbsp; Status: <span style="color:${i.status==='Running'?'#10b981':'#f59e0b'}">${i.status}</span>`;
+      document.getElementById('vlab-status').innerHTML=status;
+    } else {
+      document.getElementById('vlab-status').innerHTML='Click any node to inspect · Hover to highlight connections';
+    }
+    this.draw();
+  },
+
+  connectedIds(node){
+    if(!node)return new Set();
+    const ids=new Set([node.id]);
+    this.links.forEach(l=>{ if(l.from===node.id)ids.add(l.to); if(l.to===node.id)ids.add(l.from); });
+    return ids;
+  },
+
+  draw(){
+    const {ctx,W,H,nodes,links,hoveredNode,selectedNode}=this;
+    ctx.clearRect(0,0,W,H);
+    // Grid
+    ctx.strokeStyle='rgba(255,255,255,0.025)'; ctx.lineWidth=1;
+    for(let x=0;x<W;x+=48){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+    for(let y=0;y<H;y+=48){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+
+    const focus=hoveredNode||selectedNode;
+    const connected=this.connectedIds(focus);
+
+    // Links
+    links.forEach(l=>{
+      const a=nodes.find(n=>n.id===l.from), b=nodes.find(n=>n.id===l.to);
+      if(!a||!b)return;
+      const active=focus&&(connected.has(l.from)||connected.has(l.to));
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y);
+      if(l.dashed) ctx.setLineDash([5,5]); else ctx.setLineDash([]);
+      ctx.strokeStyle=active?l.color.replace(/[\d.]+\)$/,'0.8)'):l.blocked?l.color.replace(/[\d.]+\)$/,'0.15)'):l.color.replace(/[\d.]+\)$/,'0.18)');
+      ctx.lineWidth=active?2.5:1.2;
+      ctx.stroke();
+      // Link label
+      if(l.label&&active){
+        const mx=(a.x+b.x)/2, my=(a.y+b.y)/2;
+        ctx.font='10px IBM Plex Mono, monospace';
+        ctx.fillStyle='rgba(255,255,255,0.5)';
+        ctx.textAlign='center'; ctx.textBaseline='middle';
+        ctx.fillText(l.label,mx,my-8);
+      }
+      // Packet animation on active link
+      if(active&&!l.blocked){
+        this.packets.push({x:a.x,y:a.y,tx:b.x,ty:b.y,p:0,color:l.color,speed:0.015+Math.random()*0.02});
+      }
+      ctx.restore();
+    });
+
+    // Animate packets
+    this.packets=this.packets.filter(pk=>{
+      pk.p=Math.min(pk.p+pk.speed,1);
+      const px=pk.x+(pk.tx-pk.x)*pk.p, py=pk.y+(pk.ty-pk.y)*pk.p;
+      ctx.beginPath(); ctx.arc(px,py,3,0,Math.PI*2);
+      ctx.fillStyle=pk.color.replace(/[\d.]+\)$/,'0.9)');
+      ctx.fill();
+      return pk.p<1;
+    });
+
+    // Nodes
+    nodes.forEach(n=>{
+      const hovered=n.id===hoveredNode?.id, selected=n.id===selectedNode?.id;
+      const faded=focus&&!connected.has(n.id)&&!hovered&&!selected;
+      ctx.save();
+      ctx.globalAlpha=faded?0.25:1;
+      // Glow
+      if(hovered||selected){
+        const g=ctx.createRadialGradient(n.x,n.y,0,n.x,n.y,n.r*2.2);
+        g.addColorStop(0,n.color.replace(')',',0.35)').replace('rgb','rgba'));
+        g.addColorStop(1,'transparent');
+        ctx.beginPath(); ctx.arc(n.x,n.y,n.r*2.2,0,Math.PI*2);
+        ctx.fillStyle=g; ctx.fill();
+      }
+      // Ring
+      ctx.beginPath(); ctx.arc(n.x,n.y,n.r+3,0,Math.PI*2);
+      ctx.strokeStyle=selected?'#fff':hovered?n.color:'rgba(255,255,255,0.1)';
+      ctx.lineWidth=selected?2.5:hovered?2:1; ctx.stroke();
+      // Fill
+      const bg=ctx.createRadialGradient(n.x-n.r*0.3,n.y-n.r*0.3,0,n.x,n.y,n.r);
+      bg.addColorStop(0,n.color+'cc'); bg.addColorStop(1,n.color+'55');
+      ctx.beginPath(); ctx.arc(n.x,n.y,n.r,0,Math.PI*2);
+      ctx.fillStyle=bg; ctx.fill();
+      // Icon
+      ctx.font=`${Math.max(n.r*0.75,12)}px serif`;
+      ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillText(n.icon,n.x,n.y);
+      // Label
+      const lines=n.label.split('\n');
+      ctx.font='bold 10px IBM Plex Mono, monospace';
+      ctx.fillStyle=hovered||selected?'#fff':'rgba(226,232,240,0.8)';
+      lines.forEach((line,i)=>{
+        ctx.fillText(line,n.x,n.y+n.r+10+(i*13));
+      });
+      ctx.restore();
+    });
+
+    if(focus) this.animFrame=requestAnimationFrame(()=>this.draw());
+  }
+};
+
+function loadDiagram(id){ VLab.loadDiagram(id); }
+
+function vlabAction(diagram,action){
+  const statusEl=document.getElementById('vlab-status');
+  const actions={
+    'vmotion':()=>{ statusEl.innerHTML='⚡ <span>vMotion initiated</span> — SQL01 migrating from ESXi 01 → ESXi 02 (0% downtime)'; VLab.packets=[]; },
+    'ha':()=>{ statusEl.innerHTML='🔴 <span>HA event simulated</span> — ESXi 02 failed. VMs restarting on ESXi 01 and ESXi 03...'; },
+    'drs':()=>{ statusEl.innerHTML='⚖️ <span>DRS rebalanced cluster</span> — moved WEB01 to ESXi 01 to even CPU utilization'; },
+    'snapshot':()=>{ statusEl.innerHTML='📸 <span>Snapshot created</span> — DC01: Pre-Patch-2026-05-22 (Quiesced, no memory)'; },
+    'create-vmdk':()=>{ statusEl.innerHTML='💾 <span>VMDK created</span> — 100GB Thin provisioned on VMFS-01'; },
+    'svmotion':()=>{ statusEl.innerHTML='🔄 <span>Storage vMotion</span> — Moving SQL01.vmdk from VMFS-01 → VMFS-02 (online)'; },
+    'adopt':()=>{ statusEl.innerHTML='📡 <span>AP adopted</span> — U6-Pro at Lobby provisioned and joined site'; },
+    'failover':()=>{ statusEl.innerHTML='🔄 <span>WAN Failover triggered</span> — WAN1 down, switching to LTE backup automatically'; },
+    'restart-ap':()=>{ statusEl.innerHTML='⚡ <span>AP restarting</span> — Office A AP rebooting. Clients will roam to Lobby AP'; },
+    'stats':()=>{ statusEl.innerHTML='📊 <span>Network stats</span> — 47 clients online · 892 Mbps throughput · 14ms avg latency'; },
+    'firewall':()=>{ statusEl.innerHTML='🔥 <span>Firewall rule added</span> — Block IoT (VLAN 30) → Corporate (VLAN 10) — Rule active'; VLab.draw(); },
+    'add-vlan':()=>{ statusEl.innerHTML='🔀 <span>VLAN 50 added</span> — Security cameras on dedicated VLAN with NVR access only'; },
+    'isolate':()=>{ statusEl.innerHTML='🚫 <span>Isolation test</span> — Guest ping to Corporate: BLOCKED ✓ | IoT ping to Corporate: BLOCKED ✓'; },
+  };
+  (actions[action]||(() => {}))();
+}
+
+// Initialize visual lab when tab is activated
+const origSwitch=switchTrack;
+window.switchTrack=function(id,btn){
+  origSwitch(id,btn);
+  if(id==='vislab'){
+    setTimeout(()=>{ VLab.resize(); VLab.init(); },50);
+  }
+};
 
 // Scroll observer
 const obs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');obs.unobserve(e.target);}});},{threshold:0.08});
