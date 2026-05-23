@@ -1292,21 +1292,20 @@ const VLab = {
   },
 
   init(){
-    this.canvas = document.getElementById('vlab-canvas');
-    this.ctx = this.canvas.getContext('2d');
-    this.resize();
+    // Sizing and event attachment now handled by switchTrack override
+    // This method kept for safety but not the primary entry point
     this.loadDiagram('vmware-cluster');
-    this.canvas.addEventListener('mousemove', e=>this.onMouseMove(e));
-    this.canvas.addEventListener('click', e=>this.onClick(e));
-    window.addEventListener('resize', ()=>{ this.resize(); this.loadDiagram(this.currentDiagram); });
   },
 
   resize(){
     const area = document.getElementById('vlab-canvas-area');
-    this.W = area.clientWidth;
-    this.H = area.clientHeight;
-    this.canvas.width = this.W;
-    this.canvas.height = this.H;
+    if(!area) return;
+    this.W = area.offsetWidth  || area.clientWidth  || 800;
+    this.H = area.offsetHeight || area.clientHeight || 520;
+    if(this.canvas){
+      this.canvas.width  = this.W;
+      this.canvas.height = this.H;
+    }
   },
 
   loadDiagram(id){
@@ -1315,7 +1314,10 @@ const VLab = {
     this.packets = [];
     this.hoveredNode = null;
     this.selectedNode = null;
-    document.getElementById('node-tooltip').style.display = 'none';
+    // Safety: if canvas not ready yet, abort silently
+    if(!this.canvas || !this.ctx || !this.W || !this.H) return;
+    const tip = document.getElementById('node-tooltip');
+    if(tip) tip.style.display = 'none';
     const def = this.diagrams[id];
     const built = def.build(this.W, this.H);
     this.nodes = built.nodes;
@@ -1326,8 +1328,11 @@ const VLab = {
     document.getElementById('vlab-controls').innerHTML = (def.controls||[]).map(c=>`<button class="vlab-ctrl-btn ${c.cls}" onclick="vlabAction('${id}','${c.action}')">${c.label}</button>`).join('');
     document.getElementById('vlab-status').innerHTML = 'Click any node to inspect · Hover to highlight connections';
     this.draw();
-    // Highlight tabs
-    document.querySelectorAll('.vlab-tab').forEach(t=>{ t.classList.toggle('active', t.textContent.toLowerCase().includes(id.split('-')[0])||t.getAttribute('onclick')?.includes(id)); });
+    // Highlight correct vlab tab using exact onclick match
+    document.querySelectorAll('.vlab-tab').forEach(t => {
+      const onclk = t.getAttribute('onclick') || '';
+      t.classList.toggle('active', onclk.includes(`'${id}'`));
+    });
   },
 
   getNodeAt(mx,my){
@@ -1381,6 +1386,7 @@ const VLab = {
 
   draw(){
     const {ctx,W,H,nodes,links,hoveredNode,selectedNode}=this;
+    if(!ctx || !W || !H) return;
     ctx.clearRect(0,0,W,H);
     // Grid
     ctx.strokeStyle='rgba(255,255,255,0.025)'; ctx.lineWidth=1;
@@ -1491,11 +1497,36 @@ function vlabAction(diagram,action){
 }
 
 // Initialize visual lab when tab is activated
-const origSwitch=switchTrack;
-window.switchTrack=function(id,btn){
-  origSwitch(id,btn);
-  if(id==='vislab'){
-    setTimeout(()=>{ VLab.resize(); VLab.init(); },50);
+let vlabInited = false;
+const origSwitch = switchTrack;
+window.switchTrack = function(id, btn) {
+  origSwitch(id, btn);
+  if (id === 'vislab') {
+    // Use 150ms to guarantee CSS layout + display:block has fully applied
+    setTimeout(() => {
+      VLab.canvas = document.getElementById('vlab-canvas');
+      VLab.ctx = VLab.canvas.getContext('2d');
+      const area = document.getElementById('vlab-canvas-area');
+      VLab.W = area.offsetWidth;   // offsetWidth more reliable than clientWidth
+      VLab.H = area.offsetHeight;  // offsetHeight more reliable than clientHeight
+      VLab.canvas.width  = VLab.W;
+      VLab.canvas.height = VLab.H;
+      if (!vlabInited) {
+        // Attach events only once
+        VLab.canvas.addEventListener('mousemove', e => VLab.onMouseMove(e));
+        VLab.canvas.addEventListener('click',     e => VLab.onClick(e));
+        window.addEventListener('resize', () => {
+          const a = document.getElementById('vlab-canvas-area');
+          VLab.W = a.offsetWidth;
+          VLab.H = a.offsetHeight;
+          VLab.canvas.width  = VLab.W;
+          VLab.canvas.height = VLab.H;
+          VLab.loadDiagram(VLab.currentDiagram);
+        });
+        vlabInited = true;
+      }
+      VLab.loadDiagram('vmware-cluster');
+    }, 150);
   }
 };
 
