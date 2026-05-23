@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Case Study – SSL VPN & Site-to-Site VPN | Yao Dossou-Yovo</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Syne:wght@400;700;800&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #090b10;
+    --surface: #0f1318;
+    --surface2: #161c28;
+    --accent: #fb923c;
+    --accent2: #ea580c;
+    --accent-blue: #38bdf8;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --border: rgba(251,146,60,0.15);
+    --border-blue: rgba(56,189,248,0.15);
+    --font-head: 'Syne', sans-serif;
+    --font-mono: 'IBM Plex Mono', monospace;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: var(--font-mono); font-size: 14px; line-height: 1.75; min-height: 100vh; overflow-x: hidden; }
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      radial-gradient(ellipse at 0% 50%, rgba(251,146,60,0.05) 0%, transparent 50%),
+      radial-gradient(ellipse at 100% 50%, rgba(56,189,248,0.04) 0%, transparent 50%),
+      linear-gradient(rgba(251,146,60,0.02) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(251,146,60,0.02) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+    pointer-events: none; z-index: 0;
+  }
+  .container { max-width: 900px; margin: 0 auto; padding: 60px 24px 100px; position: relative; z-index: 1; }
+  .nav { margin-bottom: 40px; }
+  .nav a { color: var(--accent); font-size: 12px; letter-spacing: 0.1em; text-decoration: none; text-transform: uppercase; }
+  .header { border-left: 3px solid var(--accent); padding-left: 20px; margin-bottom: 56px; animation: fadeUp 0.6s ease both; }
+  .label { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); margin-bottom: 10px; }
+  h1 { font-family: var(--font-head); font-size: clamp(24px, 5vw, 40px); font-weight: 800; line-height: 1.1; color: #fff; margin-bottom: 16px; }
+  h1 span { color: var(--accent); }
+  .meta { display: flex; flex-wrap: wrap; gap: 20px; margin-top: 20px; }
+  .meta-item { display: flex; flex-direction: column; gap: 2px; }
+  .meta-key { font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); }
+  .meta-val { color: var(--text); font-size: 13px; }
+  .summary-box { background: var(--surface2); border: 1px solid var(--border); border-left: 3px solid var(--accent2); border-radius: 6px; padding: 24px 28px; margin-bottom: 48px; animation: fadeUp 0.6s 0.1s ease both; }
+  .summary-box p { color: #94a3b8; font-size: 13.5px; }
+  .section { margin-bottom: 56px; animation: fadeUp 0.6s ease both; }
+  .section-title { font-family: var(--font-head); font-size: 13px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent); margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+  .section-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+  .section-title.blue { color: var(--accent-blue); }
+  .section-title.blue::after { background: var(--border-blue); }
+  .stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; margin-bottom: 40px; }
+  .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 20px; text-align: center; }
+  .stat-num { font-family: var(--font-head); font-size: 28px; font-weight: 800; color: var(--accent); line-height: 1; margin-bottom: 6px; }
+  .stat-desc { font-size: 11px; color: var(--muted); text-transform: uppercase; }
+  .steps { display: flex; flex-direction: column; }
+  .step { display: grid; grid-template-columns: 48px 1fr; gap: 0 20px; }
+  .step-left { display: flex; flex-direction: column; align-items: center; }
+  .step-num { width: 36px; height: 36px; border-radius: 50%; background: var(--surface2); border: 2px solid var(--accent); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: var(--accent); flex-shrink: 0; }
+  .step-num.blue { border-color: var(--accent-blue); color: var(--accent-blue); }
+  .step-line { width: 2px; flex: 1; background: var(--border); margin: 4px 0; min-height: 24px; }
+  .step:last-child .step-line { display: none; }
+  .step-body { padding: 4px 0 32px; }
+  .step-title { font-family: var(--font-head); font-size: 15px; font-weight: 700; color: #fff; margin-bottom: 8px; }
+  .step-text { color: #94a3b8; font-size: 13px; margin-bottom: 12px; }
+  .code-block { background: #040810; border: 1px solid rgba(251,146,60,0.2); border-radius: 6px; padding: 16px 18px; margin-top: 12px; overflow-x: auto; font-size: 12px; line-height: 1.8; }
+  .code-block.blue { border-color: rgba(56,189,248,0.2); }
+  .code-block .comment { color: #475569; }
+  .code-block .cmd { color: var(--accent); }
+  .code-block .cmd-blue { color: var(--accent-blue); }
+  .code-block .str { color: #34d399; }
+  .code-block .val { color: #a78bfa; }
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .tag { border-radius: 4px; padding: 3px 10px; font-size: 11px; letter-spacing: 0.05em; }
+  .tag-orange { background: rgba(251,146,60,0.08); border: 1px solid rgba(251,146,60,0.2); color: var(--accent); }
+  .tag-blue { background: rgba(56,189,248,0.08); border: 1px solid rgba(56,189,248,0.2); color: var(--accent-blue); }
+  .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 32px; }
+  .compare-card { background: var(--surface); border-radius: 10px; padding: 24px; }
+  .compare-card.forti { border: 1px solid rgba(251,146,60,0.25); }
+  .compare-card.meraki { border: 1px solid rgba(56,189,248,0.25); }
+  .compare-title { font-family: var(--font-head); font-size: 15px; font-weight: 700; margin-bottom: 16px; }
+  .compare-title.orange { color: var(--accent); }
+  .compare-title.blue { color: var(--accent-blue); }
+  .compare-row { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,0.04); font-size: 12px; }
+  .compare-row:last-child { border-bottom: none; }
+  .compare-key { color: var(--muted); }
+  .compare-val { color: var(--text); text-align: right; max-width: 60%; }
+  .trouble-box { background: rgba(239,68,68,0.06); border: 1px solid rgba(239,68,68,0.2); border-radius: 8px; padding: 22px 26px; margin-bottom: 16px; }
+  .trouble-title { font-family: var(--font-head); font-size: 14px; font-weight: 700; color: #fca5a5; margin-bottom: 8px; }
+  .trouble-body { color: #94a3b8; font-size: 13px; }
+  .fix-box { background: rgba(52,211,153,0.06); border: 1px solid rgba(52,211,153,0.2); border-radius: 8px; padding: 16px 20px; margin-top: 10px; color: #6ee7b7; font-size: 13px; }
+  .lesson-box { background: rgba(251,146,60,0.06); border: 1px solid rgba(251,146,60,0.2); border-radius: 8px; padding: 22px 26px; }
+  .lesson-box p { color: #fed7aa; font-size: 13px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 24px; }
+  th { text-align: left; padding: 10px 14px; background: var(--surface2); color: var(--accent); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; border-bottom: 1px solid var(--border); }
+  td { padding: 11px 14px; border-bottom: 1px solid rgba(255,255,255,0.04); color: #94a3b8; vertical-align: top; font-size: 12px; }
+  td:first-child { color: var(--text); font-weight: 600; }
+  tr:last-child td { border-bottom: none; }
+  .footer { margin-top: 64px; padding-top: 24px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+  .footer-name { font-family: var(--font-head); font-size: 15px; font-weight: 700; color: #fff; }
+  .footer-contact { color: var(--muted); font-size: 12px; }
+  .divider { height: 1px; background: linear-gradient(90deg, transparent, var(--border), transparent); margin: 48px 0; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+  @media (max-width: 600px) { .compare-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="nav"><a href="index.html">← Back to Portfolio</a></div>
+
+  <div class="header">
+    <div class="label">Technical Case Study · VPN Engineering</div>
+    <h1>SSL VPN &amp; <span>Site-to-Site VPN</span><br>FortiGate &amp; Cisco Meraki</h1>
+    <div class="meta">
+      <div class="meta-item"><span class="meta-key">Engineer</span><span class="meta-val">Yao Dossou-Yovo</span></div>
+      <div class="meta-item"><span class="meta-key">Platforms</span><span class="meta-val">FortiGate · Cisco Meraki MX · Cisco Secure Client</span></div>
+      <div class="meta-item"><span class="meta-key">Auth</span><span class="meta-val">RADIUS · Duo MFA · SAML · Active Directory</span></div>
+    </div>
+  </div>
+
+  <div class="summary-box">
+    <p>VPN is the backbone of secure remote access and inter-site connectivity for every client I manage. This case study covers two deployment tracks: SSL VPN (remote user access) configured on both FortiGate and Cisco Meraki MX, and Site-to-Site IPSec VPN between FortiGate and Meraki environments. Includes full configuration walkthroughs, platform comparison, and real troubleshooting scenarios from production.</p>
+  </div>
+
+  <div class="stat-row">
+    <div class="stat-card"><div class="stat-num">2</div><div class="stat-desc">Platforms Covered</div></div>
+    <div class="stat-card"><div class="stat-num">MFA</div><div class="stat-desc">Enforced on All VPN</div></div>
+    <div class="stat-card"><div class="stat-num">IKEv2</div><div class="stat-desc">S2S Encryption</div></div>
+    <div class="stat-card"><div class="stat-num">5</div><div class="stat-desc">Troubleshooting Scenarios</div></div>
+  </div>
+
+  <!-- PART 1: SSL VPN -->
+  <div class="section">
+    <div class="section-title">Part 1 — SSL VPN: Remote User Access</div>
+
+    <div class="compare-grid">
+      <div class="compare-card forti">
+        <div class="compare-title orange">🔥 FortiGate SSL VPN</div>
+        <div class="compare-row"><span class="compare-key">Client</span><span class="compare-val">Cisco Secure Client or FortiClient</span></div>
+        <div class="compare-row"><span class="compare-key">Tunnel Mode</span><span class="compare-val">Full tunnel or split tunnel</span></div>
+        <div class="compare-row"><span class="compare-key">Auth</span><span class="compare-val">AD + RADIUS (Duo MFA)</span></div>
+        <div class="compare-row"><span class="compare-key">Port</span><span class="compare-val">TCP/UDP 443 (configurable)</span></div>
+        <div class="compare-row"><span class="compare-key">IP Pool</span><span class="compare-val">Dedicated tunnel subnet</span></div>
+        <div class="compare-row"><span class="compare-key">Logging</span><span class="compare-val">FortiAnalyzer / FortiGate logs</span></div>
+      </div>
+      <div class="compare-card meraki">
+        <div class="compare-title blue">🔷 Meraki MX Client VPN</div>
+        <div class="compare-row"><span class="compare-key">Protocol</span><span class="compare-val">L2TP/IPSec (built-in OS client)</span></div>
+        <div class="compare-row"><span class="compare-key">Tunnel Mode</span><span class="compare-val">Split tunnel only</span></div>
+        <div class="compare-row"><span class="compare-key">Auth</span><span class="compare-val">Meraki auth, RADIUS, or AD</span></div>
+        <div class="compare-row"><span class="compare-key">Port</span><span class="compare-val">UDP 500 / 4500</span></div>
+        <div class="compare-row"><span class="compare-key">IP Pool</span><span class="compare-val">Configured in Dashboard</span></div>
+        <div class="compare-row"><span class="compare-key">Logging</span><span class="compare-val">Meraki Dashboard event log</span></div>
+      </div>
+    </div>
+
+    <!-- FortiGate SSL VPN config -->
+    <div class="section-title" style="font-size:12px;margin-bottom:14px;">FortiGate SSL VPN — Full Configuration</div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-left"><div class="step-num">01</div><div class="step-line"></div></div>
+        <div class="step-body">
+          <div class="step-title">Configure RADIUS for Duo MFA</div>
+          <div class="step-text">Duo provides a RADIUS proxy that sits between FortiGate and Active Directory. User authenticates with AD credentials, Duo proxy forwards to AD, if AD auth succeeds Duo sends a push to the user's phone. Only after MFA approval does the VPN connection complete.</div>
+          <div class="code-block"><pre><span class="comment"># FortiGate CLI — RADIUS server for Duo</span>
+<span class="cmd">config user radius</span>
+  edit <span class="str">"DUO-RADIUS"</span>
+    set server <span class="val">10.10.10.50</span>
+    set secret <span class="str">"[shared-secret]"</span>
+    set auth-type ms_chap_v2
+    set timeout <span class="val">60</span>          <span class="comment"># Critical — must be high enough for push</span>
+    set nas-ip <span class="val">10.10.10.1</span>   <span class="comment"># FortiGate interface IP</span>
+  next
+end</pre></div>
+          <div class="tags"><span class="tag tag-orange">RADIUS</span><span class="tag tag-orange">Duo MFA</span><span class="tag tag-orange">MS-CHAPv2</span></div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-left"><div class="step-num">02</div><div class="step-line"></div></div>
+        <div class="step-body">
+          <div class="step-title">Create User Group & IP Address Pool</div>
+          <div class="code-block"><pre><span class="comment"># User group tied to RADIUS</span>
+<span class="cmd">config user group</span>
+  edit <span class="str">"SSL-VPN-USERS"</span>
+    set member <span class="str">"DUO-RADIUS"</span>
+  next
+end
+
+<span class="comment"># VPN tunnel IP pool</span>
+<span class="cmd">config firewall address</span>
+  edit <span class="str">"SSLVPN-TUNNEL-RANGE"</span>
+    set type iprange
+    set start-ip <span class="val">10.20.0.10</span>
+    set end-ip <span class="val">10.20.0.254</span>
+  next
+end</pre></div>
+          <div class="tags"><span class="tag tag-orange">User Group</span><span class="tag tag-orange">IP Pool</span><span class="tag tag-orange">Tunnel Range</span></div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-left"><div class="step-num">03</div><div class="step-line"></div></div>
+        <div class="step-body">
+          <div class="step-title">Configure SSL VPN Settings & Portal</div>
+          <div class="code-block"><pre><span class="cmd">config vpn ssl settings</span>
+  set servercert <span class="str">"SSL-VPN-CERT"</span>  <span class="comment"># Use a trusted cert, not self-signed</span>
+  set tunnel-ip-pools <span class="str">"SSLVPN-TUNNEL-RANGE"</span>
+  set dns-server1 <span class="val">10.10.10.10</span>  <span class="comment"># Internal DNS</span>
+  set dns-server2 <span class="val">8.8.8.8</span>
+  set port <span class="val">443</span>
+  <span class="cmd">config authentication-rule</span>
+    edit 1
+      set groups <span class="str">"SSL-VPN-USERS"</span>
+      set portal <span class="str">"full-access"</span>
+    next
+  end
+end</pre></div>
+          <div class="tags"><span class="tag tag-orange">SSL VPN Portal</span><span class="tag tag-orange">DNS Config</span><span class="tag tag-orange">Auth Rule</span></div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-left"><div class="step-num">04</div><div class="step-line"></div></div>
+        <div class="step-body">
+          <div class="step-title">Create Firewall Policy for VPN Traffic</div>
+          <div class="step-text">Without this policy, authenticated VPN users can establish a tunnel but cannot reach anything on the internal network. This is the most commonly missed step during FortiGate SSL VPN setup.</div>
+          <div class="code-block"><pre><span class="cmd">config firewall policy</span>
+  edit 100
+    set name <span class="str">"SSL-VPN-to-LAN"</span>
+    set srcintf <span class="str">"ssl.root"</span>
+    set dstintf <span class="str">"internal"</span>
+    set srcaddr <span class="str">"SSLVPN-TUNNEL-RANGE"</span>
+    set dstaddr <span class="str">"all"</span>
+    set action accept
+    set schedule <span class="str">"always"</span>
+    set service <span class="str">"ALL"</span>
+    set groups <span class="str">"SSL-VPN-USERS"</span>
+    set logtraffic all
+  next
+end</pre></div>
+          <div class="tags"><span class="tag tag-orange">Firewall Policy</span><span class="tag tag-orange">ssl.root</span><span class="tag tag-orange">Traffic Logging</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Meraki Client VPN -->
+    <div class="section-title blue" style="font-size:12px;margin-bottom:14px;margin-top:32px;">Cisco Meraki MX — Client VPN Configuration</div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-left"><div class="step-num blue">01</div><div class="step-line"></div></div>
+        <div class="step-body">
+          <div class="step-title">Enable Client VPN in Dashboard</div>
+          <div class="step-text">Navigate to Security & SD-WAN → Client VPN. Enable Client VPN, set the VPN subnet (this is the IP pool for remote users), set the DNS nameserver (recommend pointing to internal AD DNS), and configure the shared secret for L2TP/IPSec.</div>
+          <div class="code-block blue"><pre><span class="comment"># Meraki Dashboard settings (Security & SD-WAN > Client VPN)</span>
+<span class="cmd-blue">Client VPN server:</span>       Enabled
+<span class="cmd-blue">VPN subnet:</span>             10.30.0.0/24
+<span class="cmd-blue">DNS nameserver:</span>         10.10.10.10 (internal AD DNS)
+<span class="cmd-blue">WINS:</span>                   Disabled
+<span class="cmd-blue">Authentication:</span>         Active Directory
+<span class="cmd-blue">AD server:</span>              10.10.10.20
+<span class="cmd-blue">Domain:</span>                 company.local
+<span class="cmd-blue">Shared secret:</span>         [strong-shared-secret]</pre></div>
+          <div class="tags"><span class="tag tag-blue">Meraki Dashboard</span><span class="tag tag-blue">L2TP/IPSec</span><span class="tag tag-blue">AD Auth</span></div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-left"><div class="step-num blue">02</div><div class="step-line"></div></div>
+        <div class="step-body">
+          <div class="step-title">Configure Group Policy & Split Tunneling</div>
+          <div class="step-text">Meraki Client VPN is split-tunnel only — VPN traffic goes to the office, internet traffic goes directly from the user's ISP. You can control which internal subnets are accessible by creating Group Policies in the Meraki Dashboard and applying them to specific users or SSID/VPN connections.</div>
+          <div class="tags"><span class="tag tag-blue">Group Policy</span><span class="tag tag-blue">Split Tunnel</span><span class="tag tag-blue">Access Control</span></div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-left"><div class="step-num blue">03</div><div class="step-line"></div></div>
+        <div class="step-body">
+          <div class="step-title">Firewall Rules for VPN Users</div>
+          <div class="step-text">In Security & SD-WAN → Firewall → L3 Firewall, add rules to control what Client VPN users can reach. Best practice: start with deny-all, then explicitly allow only required services (RDP to jump server, SMB to file server, etc.).</div>
+          <div class="code-block blue"><pre><span class="comment"># Meraki L3 Firewall rules for Client VPN</span>
+<span class="comment"># (Applied via Dashboard — shown here as reference)</span>
+<span class="cmd-blue">Rule 1:</span> Allow  TCP  10.30.0.0/24 → 10.10.10.0/24  port 3389  <span class="comment"># RDP</span>
+<span class="cmd-blue">Rule 2:</span> Allow  TCP  10.30.0.0/24 → 10.10.10.20   port 445   <span class="comment"># SMB</span>
+<span class="cmd-blue">Rule 3:</span> Allow  UDP  10.30.0.0/24 → 10.10.10.10   port 53    <span class="comment"># DNS</span>
+<span class="cmd-blue">Rule 4:</span> Deny   Any  10.30.0.0/24 → Any           any        <span class="comment"># Default deny</span></pre></div>
+          <div class="tags"><span class="tag tag-blue">L3 Firewall</span><span class="tag tag-blue">Least Privilege</span><span class="tag tag-blue">RDP</span><span class="tag tag-blue">SMB</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- PART 2: SITE TO SITE -->
+  <div class="section">
+    <div class="section-title">Part 2 — Site-to-Site IPSec VPN</div>
+
+    <div class="section-title" style="font-size:12px;margin-bottom:14px;color:#fb923c;">FortiGate ↔ FortiGate Site-to-Site (IKEv2)</div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-left"><div class="step-num">01</div><div class="step-line"></div></div>
+        <div class="step-body">
+          <div class="step-title">Phase 1 — IKE Security Association</div>
+          <div class="code-block"><pre><span class="cmd">config vpn ipsec phase1-interface</span>
+  edit <span class="str">"VPN-SITE-B"</span>
+    set interface <span class="str">"WAN1"</span>
+    set ike-version <span class="val">2</span>
+    set keylife <span class="val">86400</span>
+    set peertype any
+    set remote-gw <span class="val">203.0.113.50</span>    <span class="comment"># Remote site WAN IP</span>
+    set psksecret <span class="str">"[strong-preshared-key]"</span>
+    set proposal aes256-sha256     <span class="comment"># AES-256 + SHA-256</span>
+    set dhgrp <span class="val">14</span>                  <span class="comment"># DH Group 14 (2048-bit)</span>
+  next
+end</pre></div>
+          <div class="tags"><span class="tag tag-orange">IKEv2</span><span class="tag tag-orange">AES-256</span><span class="tag tag-orange">DH Group 14</span></div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-left"><div class="step-num">02</div><div class="step-line"></div></div>
+        <div class="step-body">
+          <div class="step-title">Phase 2 — IPSec Transform Set</div>
+          <div class="code-block"><pre><span class="cmd">config vpn ipsec phase2-interface</span>
+  edit <span class="str">"VPN-SITE-B-P2"</span>
+    set phase1name <span class="str">"VPN-SITE-B"</span>
+    set proposal aes256-sha256
+    set keylifeseconds <span class="val">3600</span>
+    set src-subnet <span class="val">192.168.10.0/24</span>  <span class="comment"># Local LAN</span>
+    set dst-subnet <span class="val">192.168.20.0/24</span>  <span class="comment"># Remote LAN</span>
+  next
+end</pre></div>
+          <div class="tags"><span class="tag tag-orange">Phase 2</span><span class="tag tag-orange">Subnet Routing</span><span class="tag tag-orange">SA Lifetime</span></div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-left"><div class="step-num">03</div><div class="step-line"></div></div>
+        <div class="step-body">
+          <div class="step-title">Static Routes & Firewall Policies</div>
+          <div class="code-block"><pre><span class="comment"># Static route to remote subnet via tunnel</span>
+<span class="cmd">config router static</span>
+  edit 10
+    set dst <span class="val">192.168.20.0/24</span>
+    set device <span class="str">"VPN-SITE-B"</span>
+  next
+end
+
+<span class="comment"># Firewall policy — allow LAN to remote LAN</span>
+<span class="cmd">config firewall policy</span>
+  edit 50
+    set srcintf <span class="str">"internal"</span>
+    set dstintf <span class="str">"VPN-SITE-B"</span>
+    set srcaddr <span class="str">"192.168.10.0/24"</span>
+    set dstaddr <span class="str">"192.168.20.0/24"</span>
+    set action accept
+    set logtraffic all
+  next
+end</pre></div>
+          <div class="tags"><span class="tag tag-orange">Static Route</span><span class="tag tag-orange">Firewall Policy</span><span class="tag tag-orange">Bidirectional</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Meraki AutoVPN -->
+    <div class="section-title blue" style="font-size:12px;margin-bottom:14px;margin-top:32px;">Cisco Meraki — AutoVPN (Site-to-Site)</div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-left"><div class="step-num blue">01</div><div class="step-line"></div></div>
+        <div class="step-body">
+          <div class="step-title">AutoVPN — Meraki's Zero-Config S2S Solution</div>
+          <div class="step-text">Meraki's AutoVPN is the reason Meraki dominates in MSP environments — site-to-site VPN between Meraki MX appliances requires almost no configuration. Meraki's cloud orchestration handles key exchange, tunnel establishment, and routing automatically. You simply enable AutoVPN on each MX and select which local subnets to advertise.</div>
+          <div class="code-block blue"><pre><span class="comment"># Meraki Dashboard — Security & SD-WAN > Site-to-site VPN</span>
+<span class="cmd-blue">VPN mode:</span>         Hub (HQ) or Spoke (branch)
+<span class="cmd-blue">Local networks:</span>   192.168.10.0/24 — VPN: YES
+<span class="cmd-blue">VPN registry:</span>    Meraki cloud handles peer discovery
+<span class="cmd-blue">Encryption:</span>      AES-256-CBC, SHA1 (IKEv1) by default
+<span class="cmd-blue">Routing:</span>         Automatic — subnets advertised to all peers
+<span class="comment">
+# That's it. Meraki handles the rest automatically.</span></pre></div>
+          <div class="tags"><span class="tag tag-blue">AutoVPN</span><span class="tag tag-blue">Hub/Spoke</span><span class="tag tag-blue">Zero Config</span><span class="tag tag-blue">Cloud Orchestration</span></div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-left"><div class="step-num blue">02</div><div class="step-line"></div></div>
+        <div class="step-body">
+          <div class="step-title">Non-Meraki VPN Peer (Meraki ↔ FortiGate)</div>
+          <div class="step-text">When you need to connect a Meraki site to a non-Meraki device (like a FortiGate), use the Non-Meraki VPN Peer feature. This creates a standard IKEv1/IKEv2 IPSec tunnel with manual configuration on both sides.</div>
+          <div class="code-block blue"><pre><span class="comment"># Meraki Dashboard — Non-Meraki VPN Peer settings</span>
+<span class="cmd-blue">Name:</span>              FortiGate-HQ
+<span class="cmd-blue">Public IP:</span>         203.0.113.10    <span class="comment"># FortiGate WAN IP</span>
+<span class="cmd-blue">Private subnets:</span>   192.168.10.0/24
+<span class="cmd-blue">IPSec policies:</span>    AES-256, SHA256, DH Group 14
+<span class="cmd-blue">Preshared key:</span>     [must match FortiGate config exactly]
+
+<span class="comment"># FortiGate side — match these parameters exactly</span>
+<span class="comment"># IKEv1 Aggressive or Main mode</span>
+<span class="comment"># Same encryption, hash, DH group as Meraki dashboard</span></pre></div>
+          <div class="tags"><span class="tag tag-blue">Non-Meraki Peer</span><span class="tag tag-blue">Interoperability</span><span class="tag tag-orange">FortiGate</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- TROUBLESHOOTING -->
+  <div class="section">
+    <div class="section-title">VPN Troubleshooting — Real Scenarios</div>
+
+    <div class="trouble-box">
+      <div class="trouble-title">🔴 Issue 1 — SSL VPN Connects But No Internal Access</div>
+      <div class="trouble-body">User authenticates successfully, VPN shows connected, but cannot ping or RDP to any internal resources. Tunnel is up but traffic isn't flowing.</div>
+    </div>
+    <div class="fix-box"><strong>Root cause & fix:</strong> Missing firewall policy from ssl.root interface to internal. FortiGate requires an explicit allow policy from the SSL VPN zone (ssl.root) to the destination. Without it, all VPN traffic is implicitly denied. Added policy: srcintf=ssl.root, dstintf=internal, srcaddr=SSLVPN tunnel range, dstaddr=all, action=accept. Resolved immediately.</div>
+
+    <div class="trouble-box" style="margin-top:20px;">
+      <div class="trouble-title">🔴 Issue 2 — MFA Push Times Out Before VPN Authenticates</div>
+      <div class="trouble-body">Users see authentication failure on the VPN client immediately after approving the Duo push. Works for about 50% of users, fails for the rest. Inconsistent.</div>
+    </div>
+    <div class="fix-box"><strong>Root cause & fix:</strong> RADIUS timeout set too low (default 5 seconds). Duo push adds 10–30 seconds of latency depending on network conditions and user response time. FortiGate was timing out the RADIUS request before the push was approved. Fixed by setting RADIUS timeout to 60 seconds in the RADIUS server object. Affected 100% resolved.</div>
+
+    <div class="trouble-box" style="margin-top:20px;">
+      <div class="trouble-title">🔴 Issue 3 — Meraki AutoVPN Tunnel Flapping Between Sites</div>
+      <div class="trouble-body">Two branch offices connected via Meraki AutoVPN. VPN connectivity is intermittent — applications time out, file server access drops randomly, users report connection interruptions throughout the day.</div>
+    </div>
+    <div class="fix-box"><strong>Root cause & fix:</strong> Both branch MX appliances were set as "Spoke" with the same hub. One of the branches had asymmetric routing — outbound traffic left via a secondary WAN link that wasn't registered in Meraki's VPN registry. Meraki AutoVPN registers the primary WAN IP; traffic returning on a different IP caused the tunnel to appear down and trigger re-negotiation. Fixed by either enabling WAN load balancing in Meraki or setting the correct primary uplink. Tunnel stable after fix.</div>
+
+    <div class="trouble-box" style="margin-top:20px;">
+      <div class="trouble-title">🔴 Issue 4 — FortiGate ↔ Meraki IPSec Tunnel Won't Establish</div>
+      <div class="trouble-body">Non-Meraki VPN peer configured between Meraki MX and FortiGate. Phase 1 never completes — tunnel shows "down" on both sides.</div>
+    </div>
+    <div class="fix-box"><strong>Root cause & fix:</strong> Proposal mismatch. Meraki defaults to specific encryption/hash/DH combinations that must match exactly on the FortiGate. Used FortiGate's IKE debug (<code>diag debug app ike -1</code>) to see the mismatch error in real time — FortiGate was proposing AES-256/SHA-256/DH-14 but Meraki dashboard was configured for AES-256/SHA-1/DH-2. Updated Meraki IPSec policy to match FortiGate proposal. Phase 1 completed immediately after.</div>
+    <div class="code-block" style="margin-top:12px;"><pre><span class="comment"># FortiGate IKE real-time debug — invaluable for S2S troubleshooting</span>
+<span class="cmd">diag debug reset</span>
+<span class="cmd">diag debug app ike</span> <span class="val">-1</span>
+<span class="cmd">diag debug enable</span>
+<span class="comment"># Watch for: NO_PROPOSAL_CHOSEN = proposal mismatch</span>
+<span class="comment">#            INVALID_ID_INFO = PSK mismatch or identity issue</span>
+<span class="comment"># Stop debug:</span>
+<span class="cmd">diag debug disable</span></pre></div>
+
+    <div class="trouble-box" style="margin-top:20px;">
+      <div class="trouble-title">🔴 Issue 5 — Meraki Client VPN Works on Windows, Fails on macOS</div>
+      <div class="trouble-body">Windows users connect to Meraki Client VPN without issues. Mac users cannot establish a connection — the built-in L2TP client shows "The L2TP-VPN server did not respond."</div>
+    </div>
+    <div class="fix-box"><strong>Root cause & fix:</strong> macOS requires specific NAT-Traversal (NAT-T) support. The client network had a double-NAT situation — the Meraki MX was behind an upstream router doing NAT, and macOS's L2TP client handles this differently than Windows. Fixed by enabling NAT traversal keepalive on the Meraki MX and ensuring UDP 4500 was open on the upstream firewall (not just UDP 500). Also confirmed the shared secret contained no special characters that macOS's VPN client parses differently.</div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Lessons Learned</div>
+    <div class="lesson-box">
+      <p>FortiGate and Meraki represent two completely different philosophies: FortiGate gives you full CLI control and granular configuration at the cost of complexity; Meraki abstracts almost everything into a clean dashboard at the cost of flexibility. Both have their place. In MSP environments, Meraki's AutoVPN is unmatched for speed of deployment and ease of management at scale. For security-sensitive environments needing granular policy control, FortiGate wins. Knowing both — and knowing how to connect them — is a differentiator that most engineers who specialize in one platform don't have.</p>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div><div class="footer-name">Yao Dossou-Yovo</div><div class="footer-contact">Network & System Engineer · Queens, NY</div></div>
+    <div class="footer-contact">dossouyovosam@gmail.com · 631-565-0415</div>
+  </div>
+</div>
+</body>
+</html>

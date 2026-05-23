@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>IT Certification Games · Yao Dossou-Yovo</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Syne:wght@400;700;800&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #060911;
+    --surface: #0d1520;
+    --surface2: #131f2e;
+    --surface3: #1a2840;
+    --accent: #00d4ff;
+    --green: #10b981;
+    --red: #ef4444;
+    --yellow: #f59e0b;
+    --orange: #f97316;
+    --violet: #a78bfa;
+    --pink: #f472b6;
+    --text: #e2e8f0;
+    --muted: #4e6070;
+    --border: rgba(0,212,255,0.12);
+    --font-head: 'Syne', sans-serif;
+    --font-mono: 'IBM Plex Mono', monospace;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: var(--font-mono); font-size: 14px; line-height: 1.6; overflow-x: hidden; min-height: 100vh; }
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      radial-gradient(ellipse at 20% 20%, rgba(0,212,255,0.04) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 80%, rgba(167,139,250,0.03) 0%, transparent 50%),
+      linear-gradient(rgba(0,212,255,0.015) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.015) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+    pointer-events: none; z-index: 0;
+  }
+  nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; background: rgba(6,9,17,0.9); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); padding: 14px 0; }
+  nav .inner { max-width: 1100px; margin: 0 auto; padding: 0 20px; display: flex; justify-content: space-between; align-items: center; }
+  .nav-logo { font-family: var(--font-head); font-weight: 800; font-size: 14px; color: #fff; text-decoration: none; }
+  .nav-logo span { color: var(--accent); }
+  .nav-back { color: var(--accent); font-size: 11px; letter-spacing: 0.1em; text-decoration: none; text-transform: uppercase; }
+
+  .container { max-width: 1100px; margin: 0 auto; padding: 90px 20px 80px; position: relative; z-index: 1; }
+
+  .page-header { text-align: center; margin-bottom: 48px; animation: fadeUp 0.6s ease both; }
+  .page-label { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+  .page-title { font-family: var(--font-head); font-size: clamp(28px, 5vw, 48px); font-weight: 800; color: #fff; letter-spacing: -0.02em; margin-bottom: 10px; }
+  .page-sub { color: var(--muted); font-size: 13px; }
+
+  /* Game selector */
+  .game-selector { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 40px; animation: fadeUp 0.6s 0.1s ease both; }
+  .game-btn {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    padding: 16px 12px; cursor: pointer; text-align: center;
+    transition: all 0.2s; font-family: var(--font-mono);
+  }
+  .game-btn:hover { transform: translateY(-2px); }
+  .game-btn.active { transform: translateY(-2px); }
+  .game-btn .gb-icon { font-size: 24px; margin-bottom: 8px; }
+  .game-btn .gb-name { font-size: 11px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 2px; }
+  .game-btn .gb-type { font-size: 10px; color: var(--muted); }
+  .gb-ccna { border-color: rgba(0,212,255,0.3); }
+  .gb-ccna.active, .gb-ccna:hover { background: rgba(0,212,255,0.08); border-color: var(--accent); }
+  .gb-ccna .gb-name { color: var(--accent); }
+  .gb-az { border-color: rgba(167,139,250,0.3); }
+  .gb-az.active, .gb-az:hover { background: rgba(167,139,250,0.08); border-color: var(--violet); }
+  .gb-az .gb-name { color: var(--violet); }
+  .gb-md102 { border-color: rgba(56,189,248,0.3); }
+  .gb-md102.active, .gb-md102:hover { background: rgba(56,189,248,0.08); border-color: #38bdf8; }
+  .gb-md102 .gb-name { color: #38bdf8; }
+  .gb-forti { border-color: rgba(249,115,22,0.3); }
+  .gb-forti.active, .gb-forti:hover { background: rgba(249,115,22,0.08); border-color: var(--orange); }
+  .gb-forti .gb-name { color: var(--orange); }
+  .gb-meraki { border-color: rgba(16,185,129,0.3); }
+  .gb-meraki.active, .gb-meraki:hover { background: rgba(16,185,129,0.08); border-color: var(--green); }
+  .gb-meraki .gb-name { color: var(--green); }
+  .gb-speed { border-color: rgba(244,114,182,0.3); }
+  .gb-speed.active, .gb-speed:hover { background: rgba(244,114,182,0.08); border-color: var(--pink); }
+  .gb-speed .gb-name { color: var(--pink); }
+
+  /* Game areas */
+  .game-area { display: none; animation: fadeUp 0.4s ease both; }
+  .game-area.active { display: block; }
+
+  /* Quiz engine */
+  .quiz-shell { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+  .quiz-topbar { padding: 18px 24px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+  .quiz-cert-badge { font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; padding: 4px 12px; border-radius: 100px; border: 1px solid; }
+  .badge-ccna { color: var(--accent); border-color: rgba(0,212,255,0.3); background: rgba(0,212,255,0.08); }
+  .badge-az104 { color: var(--violet); border-color: rgba(167,139,250,0.3); background: rgba(167,139,250,0.08); }
+  .badge-md102 { color: #38bdf8; border-color: rgba(56,189,248,0.3); background: rgba(56,189,248,0.08); }
+  .badge-forti { color: var(--orange); border-color: rgba(249,115,22,0.3); background: rgba(249,115,22,0.08); }
+  .badge-meraki { color: var(--green); border-color: rgba(16,185,129,0.3); background: rgba(16,185,129,0.08); }
+  .score-strip { display: flex; gap: 20px; font-size: 12px; }
+  .score-item { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .score-num { font-family: var(--font-head); font-size: 20px; font-weight: 800; }
+  .score-lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; }
+  .correct-num { color: var(--green); }
+  .wrong-num { color: var(--red); }
+  .total-num { color: var(--accent); }
+  .streak-num { color: var(--yellow); }
+  .quiz-body { padding: 28px 24px; min-height: 300px; }
+  .q-progress { height: 3px; background: var(--surface2); border-radius: 2px; margin-bottom: 24px; overflow: hidden; }
+  .q-progress-fill { height: 100%; border-radius: 2px; transition: width 0.4s ease; background: var(--accent); }
+  .q-category { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+  .q-text { font-size: 16px; color: var(--text); margin-bottom: 22px; line-height: 1.6; }
+  .q-options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+  .q-option {
+    background: var(--surface2); border: 1px solid var(--border); border-radius: 8px;
+    padding: 13px 16px; cursor: pointer; transition: all 0.15s;
+    display: flex; align-items: center; gap: 12px; font-size: 13px;
+  }
+  .q-option:hover:not(.locked) { border-color: rgba(0,212,255,0.3); background: rgba(0,212,255,0.04); }
+  .q-option.correct { border-color: var(--green); background: rgba(16,185,129,0.08); color: var(--green); }
+  .q-option.wrong { border-color: var(--red); background: rgba(239,68,68,0.08); color: var(--red); }
+  .q-option.locked { cursor: default; }
+  .opt-letter { width: 28px; height: 28px; border-radius: 50%; background: var(--surface3); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; flex-shrink: 0; }
+  .q-explain { background: rgba(0,212,255,0.05); border: 1px solid rgba(0,212,255,0.15); border-radius: 8px; padding: 14px 16px; font-size: 12px; color: #94a3b8; display: none; margin-bottom: 12px; line-height: 1.7; }
+  .q-explain.show { display: block; }
+  .q-explain strong { color: var(--accent); }
+  .quiz-footer { padding: 18px 24px; border-top: 1px solid var(--border); display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn { padding: 10px 20px; border-radius: 6px; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; border: none; transition: all 0.2s; }
+  .btn-go { background: var(--accent); color: #000; font-weight: 600; }
+  .btn-go:hover { background: #33ddff; }
+  .btn-go.forti { background: var(--orange); }
+  .btn-go.forti:hover { background: #fb923c; }
+  .btn-go.meraki { background: var(--green); }
+  .btn-go.meraki:hover { background: #34d399; }
+  .btn-go.md102 { background: #38bdf8; }
+  .btn-go.md102:hover { background: #7dd3fc; }
+  .btn-go.violet { background: var(--violet); }
+  .btn-go.violet:hover { background: #c4b5fd; }
+  .btn-reset { background: transparent; border: 1px solid var(--border); color: var(--text); }
+  .btn-reset:hover { border-color: var(--accent); color: var(--accent); }
+  .btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+  /* Speed Round */
+  .speed-shell { background: var(--surface); border: 1px solid rgba(244,114,182,0.2); border-radius: 14px; overflow: hidden; }
+  .speed-header { padding: 18px 24px; border-bottom: 1px solid rgba(244,114,182,0.15); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+  .speed-title { font-family: var(--font-head); font-size: 16px; font-weight: 800; color: #fff; }
+  .timer-ring { width: 60px; height: 60px; position: relative; flex-shrink: 0; }
+  .timer-ring svg { transform: rotate(-90deg); }
+  .timer-ring circle { fill: none; stroke: var(--surface2); stroke-width: 4; }
+  .timer-ring .progress { stroke: var(--pink); stroke-dasharray: 163; stroke-dashoffset: 0; transition: stroke-dashoffset 1s linear; }
+  .timer-num { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: var(--font-head); font-size: 18px; font-weight: 800; color: var(--pink); }
+  .speed-body { padding: 28px 24px; }
+  .speed-score-bar { display: flex; gap: 16px; margin-bottom: 24px; }
+  .speed-score-box { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; flex: 1; text-align: center; }
+  .speed-score-val { font-family: var(--font-head); font-size: 28px; font-weight: 800; }
+  .speed-score-lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; }
+  .speed-q { font-size: 15px; color: var(--text); margin-bottom: 20px; line-height: 1.6; min-height: 60px; }
+  .speed-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .speed-opt {
+    background: var(--surface2); border: 1px solid var(--border); border-radius: 8px;
+    padding: 14px; cursor: pointer; font-size: 13px; text-align: center;
+    transition: all 0.15s; font-family: var(--font-mono);
+  }
+  .speed-opt:hover:not(.locked) { border-color: rgba(244,114,182,0.4); background: rgba(244,114,182,0.06); }
+  .speed-opt.correct { background: rgba(16,185,129,0.15); border-color: var(--green); color: var(--green); }
+  .speed-opt.wrong { background: rgba(239,68,68,0.1); border-color: var(--red); color: var(--red); }
+  .speed-opt.locked { cursor: default; }
+  .speed-footer { padding: 18px 24px; border-top: 1px solid rgba(244,114,182,0.15); display: flex; gap: 10px; }
+  .speed-start-screen { text-align: center; padding: 40px 20px; }
+  .speed-start-title { font-family: var(--font-head); font-size: 28px; font-weight: 800; color: var(--pink); margin-bottom: 12px; }
+  .speed-start-sub { color: var(--muted); font-size: 13px; margin-bottom: 28px; }
+
+  /* Results overlay */
+  .results { text-align: center; padding: 40px; }
+  .results-emoji { font-size: 56px; margin-bottom: 16px; }
+  .results-score { font-family: var(--font-head); font-size: 48px; font-weight: 800; margin-bottom: 8px; }
+  .results-msg { font-size: 16px; color: var(--muted); margin-bottom: 28px; }
+  .results-breakdown { display: flex; justify-content: center; gap: 24px; margin-bottom: 28px; flex-wrap: wrap; }
+  .rb-item { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 14px 20px; text-align: center; }
+  .rb-num { font-family: var(--font-head); font-size: 24px; font-weight: 800; }
+  .rb-lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; }
+
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+
+  @media (max-width: 600px) {
+    .speed-options { grid-template-columns: 1fr; }
+    .score-strip { gap: 12px; }
+    .game-selector { grid-template-columns: repeat(3, 1fr); }
+  }
+</style>
+</head>
+<body>
+<nav>
+  <div class="inner">
+    <a href="index.html" class="nav-logo">YDY<span>.</span></a>
+    <a href="study-prep.html" class="nav-back">← Study Tracker</a>
+  </div>
+</nav>
+
+<div class="container">
+
+  <div class="page-header">
+    <div class="page-label">Certification Games</div>
+    <div class="page-title">🎮 IT Cert Challenge</div>
+    <p class="page-sub">Quiz yourself across 5 certifications + Speed Round mode. Real exam-style questions.</p>
+  </div>
+
+  <!-- GAME SELECTOR -->
+  <div class="game-selector">
+    <div class="game-btn gb-ccna active" onclick="switchGame('ccna', this)">
+      <div class="gb-icon">📡</div>
+      <div class="gb-name">CCNA</div>
+      <div class="gb-type">Cisco · 200-301</div>
+    </div>
+    <div class="game-btn gb-az" onclick="switchGame('az104', this)">
+      <div class="gb-icon">☁️</div>
+      <div class="gb-name">AZ-104</div>
+      <div class="gb-type">Azure Admin</div>
+    </div>
+    <div class="game-btn gb-md102" onclick="switchGame('md102', this)">
+      <div class="gb-icon">💻</div>
+      <div class="gb-name">MD-102</div>
+      <div class="gb-type">Endpoint Admin</div>
+    </div>
+    <div class="game-btn gb-forti" onclick="switchGame('forti', this)">
+      <div class="gb-icon">🔥</div>
+      <div class="gb-name">Fortinet NSE</div>
+      <div class="gb-type">NSE 4 · FCP</div>
+    </div>
+    <div class="game-btn gb-meraki" onclick="switchGame('meraki', this)">
+      <div class="gb-icon">🔷</div>
+      <div class="gb-name">Meraki</div>
+      <div class="gb-type">ECMS · Dashboard</div>
+    </div>
+    <div class="game-btn gb-speed" onclick="switchGame('speed', this)">
+      <div class="gb-icon">⚡</div>
+      <div class="gb-name">Speed Round</div>
+      <div class="gb-type">All Topics · 30s</div>
+    </div>
+  </div>
+
+  <!-- QUIZ GAMES -->
+  <div id="game-ccna" class="game-area active">
+    <div class="quiz-shell">
+      <div class="quiz-topbar">
+        <span class="quiz-cert-badge badge-ccna">CCNA 200-301</span>
+        <div class="score-strip">
+          <div class="score-item"><div class="score-num correct-num" id="ccna-c">0</div><div class="score-lbl">Correct</div></div>
+          <div class="score-item"><div class="score-num wrong-num" id="ccna-w">0</div><div class="score-lbl">Wrong</div></div>
+          <div class="score-item"><div class="score-num streak-num" id="ccna-s">0</div><div class="score-lbl">Streak 🔥</div></div>
+        </div>
+      </div>
+      <div class="quiz-body" id="ccna-body"><div style="color:var(--muted);font-size:13px;">Press Start to begin.</div></div>
+      <div class="quiz-footer">
+        <button class="btn btn-go" id="ccna-btn" onclick="quizNext('ccna')">Start Quiz →</button>
+        <button class="btn btn-reset" onclick="quizReset('ccna')">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="game-az104" class="game-area">
+    <div class="quiz-shell">
+      <div class="quiz-topbar">
+        <span class="quiz-cert-badge badge-az104">AZ-104</span>
+        <div class="score-strip">
+          <div class="score-item"><div class="score-num correct-num" id="az104-c">0</div><div class="score-lbl">Correct</div></div>
+          <div class="score-item"><div class="score-num wrong-num" id="az104-w">0</div><div class="score-lbl">Wrong</div></div>
+          <div class="score-item"><div class="score-num streak-num" id="az104-s">0</div><div class="score-lbl">Streak 🔥</div></div>
+        </div>
+      </div>
+      <div class="quiz-body" id="az104-body"><div style="color:var(--muted);font-size:13px;">Press Start to begin.</div></div>
+      <div class="quiz-footer">
+        <button class="btn btn-go violet" id="az104-btn" onclick="quizNext('az104')">Start Quiz →</button>
+        <button class="btn btn-reset" onclick="quizReset('az104')">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="game-md102" class="game-area">
+    <div class="quiz-shell" style="border-color:rgba(56,189,248,0.2);">
+      <div class="quiz-topbar">
+        <span class="quiz-cert-badge badge-md102">MD-102 Endpoint Admin</span>
+        <div class="score-strip">
+          <div class="score-item"><div class="score-num correct-num" id="md102-c">0</div><div class="score-lbl">Correct</div></div>
+          <div class="score-item"><div class="score-num wrong-num" id="md102-w">0</div><div class="score-lbl">Wrong</div></div>
+          <div class="score-item"><div class="score-num streak-num" id="md102-s">0</div><div class="score-lbl">Streak 🔥</div></div>
+        </div>
+      </div>
+      <div class="quiz-body" id="md102-body"><div style="color:var(--muted);font-size:13px;">Press Start to begin.</div></div>
+      <div class="quiz-footer">
+        <button class="btn btn-go md102" id="md102-btn" onclick="quizNext('md102')">Start Quiz →</button>
+        <button class="btn btn-reset" onclick="quizReset('md102')">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="game-forti" class="game-area">
+    <div class="quiz-shell" style="border-color:rgba(249,115,22,0.2);">
+      <div class="quiz-topbar">
+        <span class="quiz-cert-badge badge-forti">Fortinet NSE 4 — FCP</span>
+        <div class="score-strip">
+          <div class="score-item"><div class="score-num correct-num" id="forti-c">0</div><div class="score-lbl">Correct</div></div>
+          <div class="score-item"><div class="score-num wrong-num" id="forti-w">0</div><div class="score-lbl">Wrong</div></div>
+          <div class="score-item"><div class="score-num streak-num" id="forti-s">0</div><div class="score-lbl">Streak 🔥</div></div>
+        </div>
+      </div>
+      <div class="quiz-body" id="forti-body"><div style="color:var(--muted);font-size:13px;">Press Start to begin.</div></div>
+      <div class="quiz-footer">
+        <button class="btn btn-go forti" id="forti-btn" onclick="quizNext('forti')">Start Quiz →</button>
+        <button class="btn btn-reset" onclick="quizReset('forti')">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="game-meraki" class="game-area">
+    <div class="quiz-shell" style="border-color:rgba(16,185,129,0.2);">
+      <div class="quiz-topbar">
+        <span class="quiz-cert-badge badge-meraki">Cisco Meraki ECMS</span>
+        <div class="score-strip">
+          <div class="score-item"><div class="score-num correct-num" id="meraki-c">0</div><div class="score-lbl">Correct</div></div>
+          <div class="score-item"><div class="score-num wrong-num" id="meraki-w">0</div><div class="score-lbl">Wrong</div></div>
+          <div class="score-item"><div class="score-num streak-num" id="meraki-s">0</div><div class="score-lbl">Streak 🔥</div></div>
+        </div>
+      </div>
+      <div class="quiz-body" id="meraki-body"><div style="color:var(--muted);font-size:13px;">Press Start to begin.</div></div>
+      <div class="quiz-footer">
+        <button class="btn btn-go meraki" id="meraki-btn" onclick="quizNext('meraki')">Start Quiz →</button>
+        <button class="btn btn-reset" onclick="quizReset('meraki')">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SPEED ROUND -->
+  <div id="game-speed" class="game-area">
+    <div class="speed-shell">
+      <div class="speed-header">
+        <div class="speed-title">⚡ Speed Round — 30 Seconds Per Question</div>
+        <div class="timer-ring">
+          <svg width="60" height="60" viewBox="0 0 60 60">
+            <circle cx="30" cy="30" r="26"/>
+            <circle class="progress" id="speed-ring" cx="30" cy="30" r="26"/>
+          </svg>
+          <div class="timer-num" id="speed-timer">30</div>
+        </div>
+      </div>
+      <div class="speed-body" id="speed-body">
+        <div class="speed-start-screen">
+          <div class="speed-start-title">⚡ Speed Round</div>
+          <p class="speed-start-sub">Questions from all 5 certification tracks. 30 seconds each. Can you keep your streak alive?</p>
+          <button class="btn btn-go" style="background:var(--pink);font-size:14px;padding:14px 32px;" onclick="speedStart()">Let's Go →</button>
+        </div>
+      </div>
+      <div class="speed-footer">
+        <button class="btn btn-reset" onclick="speedReset()">Reset</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ══════════════════════════════════════════
+// QUESTION BANKS
+// ══════════════════════════════════════════
+const banks = {
+  ccna: [
+    { cat:"Routing", q:"What is the default administrative distance for OSPF?", opts:["90","110","120","20"], c:1, exp:"<strong>110</strong> is OSPF's default AD. EIGRP internal=90, RIP=120, eBGP=20. Lower = more trusted." },
+    { cat:"Subnetting", q:"How many usable hosts are in a /27 subnet?", opts:["30","62","14","126"], c:0, exp:"<strong>30 hosts.</strong> /27 = 32 addresses. 32 − 2 (network + broadcast) = 30 usable." },
+    { cat:"Switching", q:"Which STP port state builds the MAC table but does NOT forward frames?", opts:["Blocking","Listening","Learning","Forwarding"], c:2, exp:"<strong>Learning</strong> populates the MAC table but doesn't forward. Forwarding does both." },
+    { cat:"VLANs", q:"What does 802.1Q add to an Ethernet frame?", opts:["CRC field","4-byte VLAN tag","IP header","Source MAC"], c:1, exp:"<strong>802.1Q</strong> inserts a 4-byte tag (TPID + TCI) between source MAC and EtherType. Enables VLAN trunking." },
+    { cat:"Security", q:"What is the purpose of DHCP snooping?", opts:["Encrypt DHCP","Block rogue DHCP servers","Speed up DHCP","Enable VLANs"], c:1, exp:"<strong>DHCP snooping</strong> validates DHCP on untrusted ports, blocking unauthorized DHCP servers — a Layer 2 security feature." },
+    { cat:"IP Services", q:"Which port does SSH use?", opts:["21","22","23","443"], c:1, exp:"<strong>TCP 22</strong>. Telnet uses 23, FTP uses 21, HTTPS uses 443." },
+    { cat:"Routing", q:"What multicast address does OSPFv2 use for All OSPF Routers?", opts:["224.0.0.1","224.0.0.5","224.0.0.9","224.0.0.6"], c:1, exp:"<strong>224.0.0.5</strong> = AllSPFRouters. 224.0.0.6 = DR/BDR only. 224.0.0.9 = RIPv2." },
+    { cat:"Switching", q:"What protocol prevents Layer 2 loops?", opts:["OSPF","STP","VRRP","LACP"], c:1, exp:"<strong>STP (Spanning Tree Protocol)</strong> prevents broadcast storms and Layer 2 loops by blocking redundant paths." },
+    { cat:"Wireless", q:"Which wireless security protocol uses SAE (Simultaneous Authentication of Equals)?", opts:["WEP","WPA","WPA2","WPA3"], c:3, exp:"<strong>WPA3</strong> introduces SAE, replacing the PSK handshake with a more secure key exchange resistant to offline dictionary attacks." },
+    { cat:"Automation", q:"Which data format is most commonly used with REST APIs in network automation?", opts:["XML","YAML","JSON","CSV"], c:2, exp:"<strong>JSON</strong> is the dominant format for REST API responses. YANG is used for NETCONF/RESTCONF data models." },
+    { cat:"Subnetting", q:"What is the broadcast address of 192.168.1.0/25?", opts:["192.168.1.127","192.168.1.128","192.168.1.254","192.168.1.255"], c:0, exp:"<strong>192.168.1.127</strong>. /25 = 128 addresses (0-127). Last address = broadcast = .127." },
+    { cat:"VLANs", q:"Which Cisco command assigns a switch port to VLAN 20?", opts:["switchport vlan 20","switchport access vlan 20","vlan 20 access","set vlan 20"], c:1, exp:"<strong>switchport access vlan 20</strong> — assigns the access port to VLAN 20. Must also have 'switchport mode access'." }
+  ],
+  az104: [
+    { cat:"Identity", q:"Which RBAC role can manage resources but CANNOT grant access to others?", opts:["Owner","Contributor","Reader","User Access Admin"], c:1, exp:"<strong>Contributor</strong> has full resource management except RBAC delegation. Owner can also assign roles." },
+    { cat:"Storage", q:"Minimum retention for Azure Blob Cool tier?", opts:["7 days","30 days","90 days","180 days"], c:1, exp:"<strong>30 days.</strong> Cool=30, Cold=90, Archive=180. Early deletion incurs prorated charges." },
+    { cat:"Networking", q:"VNet peering between A↔B and B↔C. Can A reach C without extra config?", opts:["Yes","No — not transitive","Only with NSG","Only with UDR"], c:1, exp:"<strong>No.</strong> VNet peering is non-transitive. A needs direct peering to C, or a hub with NVA/VPN Gateway." },
+    { cat:"Compute", q:"SLA for a single Azure VM with Premium SSD?", opts:["99.5%","99.9%","99.95%","99.99%"], c:1, exp:"<strong>99.9%</strong> — single VM + Premium SSD. Availability Set = 99.95%. Availability Zones = 99.99%." },
+    { cat:"Governance", q:"Which Azure Policy effect BLOCKS non-compliant resource creation?", opts:["Audit","AuditIfNotExists","Deny","Append"], c:2, exp:"<strong>Deny</strong> prevents creation/modification. Audit only logs. Append adds fields to the request." },
+    { cat:"Networking", q:"What service provides browser-based RDP/SSH to VMs without public IPs?", opts:["Azure Firewall","NSG","Azure Bastion","JIT VM Access"], c:2, exp:"<strong>Azure Bastion</strong> provides secure RDP/SSH over HTTPS without exposing VMs directly to the internet." },
+    { cat:"Storage", q:"Which redundancy replicates data to a secondary region automatically?", opts:["LRS","ZRS","GRS","Premium SSD"], c:2, exp:"<strong>GRS</strong> = 3x LRS in primary + async replication to secondary region. RA-GRS adds read access to secondary." },
+    { cat:"Compute", q:"What Azure feature automatically scales identical VM instances based on demand?", opts:["Availability Set","Availability Zone","VM Scale Set","Azure Batch"], c:2, exp:"<strong>VM Scale Sets</strong> auto-scale identical VM instances. You define min/max/default count and scaling rules." },
+    { cat:"Identity", q:"Which Entra ID feature requires users to complete extra verification based on risk signals?", opts:["MFA","Conditional Access","PIM","Identity Protection"], c:1, exp:"<strong>Conditional Access</strong> evaluates signals (location, device, risk) to enforce policies. It CAN require MFA, block, or grant access." },
+    { cat:"Monitoring", q:"What Azure service collects and analyzes log data from resources?", opts:["Azure Advisor","Azure Monitor","Service Health","Cost Management"], c:1, exp:"<strong>Azure Monitor</strong> collects metrics and logs. Log Analytics workspace enables KQL queries on log data." }
+  ],
+  md102: [
+    { cat:"Intune", q:"What Windows Autopilot mode allows IT to pre-configure a device without user involvement?", opts:["User-Driven","Self-Deploying","Pre-Provisioning","Co-management"], c:1, exp:"<strong>Self-Deploying mode</strong> provisions without user interaction — perfect for kiosks, shared devices, or digital signage." },
+    { cat:"Intune", q:"What happens to a hybrid Azure AD-joined device if BOTH a GPO and Intune policy configure the same setting?", opts:["GPO always wins","Intune always wins","Most recently applied wins","It depends on the CSP"], c:3, exp:"<strong>It depends.</strong> For most modern CSP-backed settings Intune wins, but legacy ADMX-backed policies may allow GPO to override. Always test." },
+    { cat:"Compliance", q:"A device is enrolled in Intune but fails the compliance policy. Conditional Access is enabled. What happens?", opts:["User gets a warning","Access to M365 apps is blocked","Device is wiped","Nothing — CA doesn't affect this"], c:1, exp:"<strong>Access is blocked.</strong> Conditional Access evaluates device compliance state. Non-compliant = blocked from M365 until remediated." },
+    { cat:"Deployment", q:"Which deployment method allows a new device to be shipped directly to an employee and self-configure with no IT hands-on?", opts:["SCCM OSD","MDT imaging","Windows Autopilot","In-place upgrade"], c:2, exp:"<strong>Windows Autopilot</strong> enables zero-touch provisioning. Hardware hash registered, device ships to user, they sign in with M365 creds, it configures itself." },
+    { cat:"App Mgmt", q:"What Intune app type should you use to deploy a complex Win32 .exe or .msi installer?", opts:["Store app","Web app","Win32 app","LOB app (.intunewin)"], c:2, exp:"<strong>Win32 app</strong> — package with the IntuneWinAppUtil tool, supports detection rules, requirements, and dependencies. Most flexible app type." },
+    { cat:"Security", q:"What Intune feature encrypts Windows devices and stores recovery keys in Entra ID?", opts:["Defender policy","BitLocker management","Windows Hello","Security baselines"], c:1, exp:"<strong>BitLocker management</strong> in Intune silently enables BitLocker, enforces encryption, and escrews recovery keys to Entra ID automatically." },
+    { cat:"Mobile", q:"What MDM enrollment type separates corporate and personal data on a personally-owned Android device?", opts:["Device Admin","Android Enterprise Work Profile","Supervised mode","BYOD Full Enrollment"], c:1, exp:"<strong>Android Enterprise Work Profile</strong> creates a separate encrypted container for work apps/data. IT can wipe only the work profile, not personal data." },
+    { cat:"Updates", q:"What Intune feature controls the phased rollout of Windows quality and feature updates?", opts:["Windows Autopatch","Update Rings","Compliance Policies","Delivery Optimization"], c:1, exp:"<strong>Update Rings</strong> define deferral periods, active hours, and restart behavior. Use Pilot → Broad rings for staged deployment." },
+    { cat:"Intune", q:"What tool packages Win32 apps for Intune deployment?", opts:["MSI Wrapper","IntuneWinAppUtil.exe","Sideload Manager","PowerShell Gallery"], c:1, exp:"<strong>IntuneWinAppUtil.exe</strong> (Microsoft Win32 Content Prep Tool) creates the .intunewin package from source files for Win32 app deployment." },
+    { cat:"Co-management", q:"What is the minimum required to enable co-management between SCCM and Intune?", opts:["Azure AD P2","Hybrid Azure AD Join + SCCM 1710+","Intune standalone only","AAD Join only"], c:1, exp:"<strong>Hybrid AAD Join + SCCM 1710+</strong>. Devices must be hybrid-joined (on-prem AD + Entra ID) and running a supported SCCM version." }
+  ],
+  forti: [
+    { cat:"FortiGate", q:"What does a FortiGate security policy with action 'DENY' do to matching traffic by default?", opts:["Drops and logs","Drops silently","Redirects to captive portal","Sends TCP RST"], c:0, exp:"<strong>Drops and logs</strong> by default when log traffic is enabled. Without logging enabled, it drops silently. Unlike 'implicit deny' which always silently drops." },
+    { cat:"FortiGate", q:"What interface is SSL VPN tunnel traffic associated with on FortiGate?", opts:["WAN1","any","ssl.root","loopback"], c:2, exp:"<strong>ssl.root</strong> is the virtual interface for SSL VPN tunnel connections. All SSL VPN firewall policies must reference ssl.root as the source interface." },
+    { cat:"SSL VPN", q:"What RADIUS timeout should you set when using Duo MFA with FortiGate SSL VPN to avoid authentication failures?", opts:["5 seconds","15 seconds","60 seconds","300 seconds"], c:2, exp:"<strong>60 seconds</strong> minimum. Duo push requires time for the user to respond. Default 5s timeout causes failures before the push can be approved." },
+    { cat:"Routing", q:"In FortiGate firewall policy processing, which rule wins when multiple policies match?", opts:["Last match","Best match","First match — top-down","Most specific match"], c:2, exp:"<strong>First match, top-down.</strong> FortiGate processes policies sequentially. The FIRST matching policy wins. Rule order is critical." },
+    { cat:"FortiGate", q:"What FortiGate CLI command shows real-time IKE tunnel negotiation for VPN troubleshooting?", opts:["diagnose vpn tunnel list","diagnose debug app ike -1","get vpn ipsec tunnel summary","show vpn ipsec phase1"], c:1, exp:"<strong>diagnose debug app ike -1</strong> with 'diagnose debug enable' shows real-time IKE logs. Look for NO_PROPOSAL_CHOSEN (mismatch) or INVALID_ID_INFO (PSK issue)." },
+    { cat:"HA", q:"What FortiGate HA mode actively processes traffic on BOTH nodes simultaneously?", opts:["Active-Passive","Active-Active","FGCP","VRRP"], c:1, exp:"<strong>Active-Active</strong> — both units process traffic. Active-Passive has one unit standby. Most deployments use A-P for simplicity." },
+    { cat:"Security", q:"Which FortiGate feature inspects decrypted HTTPS traffic for threats?", opts:["IPS only","Deep Packet Inspection / SSL Inspection","Web filtering","Application control"], c:1, exp:"<strong>SSL/Deep Inspection</strong> decrypts HTTPS traffic, inspects it for malware/threats, then re-encrypts. Certificate inspection only checks the cert, not the payload." },
+    { cat:"FortiGate", q:"What FortiGate feature centralizes management and policy deployment across multiple FortiGate devices?", opts:["FortiAnalyzer","FortiManager","FortiCloud","EMS"], c:1, exp:"<strong>FortiManager</strong> provides centralized policy management, device provisioning, and configuration deployment. FortiAnalyzer handles logging and reporting." },
+    { cat:"Routing", q:"What administrative distance does FortiGate assign to a directly connected route?", opts:["0","1","5","10"], c:0, exp:"<strong>0</strong> — directly connected routes have AD of 0 (most trusted). Static = 10, OSPF = 110, BGP = 20." },
+    { cat:"IPSec", q:"Which IKE version provides more security and efficiency for site-to-site VPN on FortiGate?", opts:["IKEv1 Main Mode","IKEv1 Aggressive Mode","IKEv2","ISAKMP only"], c:2, exp:"<strong>IKEv2</strong> is more efficient (fewer exchanges), supports EAP auth, built-in NAT-T, and is considered more secure than IKEv1." }
+  ],
+  meraki: [
+    { cat:"Dashboard", q:"Where in Meraki Dashboard do you configure Client VPN?", opts:["Wireless > Configure","Network-wide > Clients","Security & SD-WAN > Client VPN","Systems Manager > MDM"], c:2, exp:"<strong>Security & SD-WAN > Client VPN.</strong> This is where you enable L2TP/IPSec, set the VPN subnet, DNS, shared secret, and authentication." },
+    { cat:"AutoVPN", q:"What makes Meraki AutoVPN different from standard IPSec site-to-site VPN?", opts:["Uses SSL instead of IPSec","Meraki cloud orchestrates tunnel setup automatically","Requires no encryption","Works only between Meraki switches"], c:1, exp:"<strong>Cloud orchestration.</strong> Meraki's controller handles peer discovery, key exchange, and routing automatically. Just enable it — no manual Phase 1/Phase 2 config." },
+    { cat:"Dashboard", q:"Meraki Client VPN supports which tunnel mode?", opts:["Full tunnel only","Split tunnel only","Both full and split","Neither"], c:1, exp:"<strong>Split tunnel only.</strong> Meraki Client VPN (L2TP/IPSec) always uses split tunneling — only traffic destined for the VPN subnet goes through the tunnel." },
+    { cat:"MX", q:"What Meraki feature provides automatic WAN failover between uplinks?", opts:["AutoVPN","SD-WAN uplink selection","Traffic shaping","Content filtering"], c:1, exp:"<strong>SD-WAN uplink selection</strong> monitors uplink health and automatically fails over to the secondary WAN when the primary degrades or fails." },
+    { cat:"Wireless", q:"What Meraki feature automatically optimizes AP channel and power settings?", opts:["Band steering","RF profiles","Auto RF","RRM"], c:2, exp:"<strong>Auto RF</strong> (also called RRM in some contexts) dynamically adjusts channels and TX power across the wireless network to minimize interference." },
+    { cat:"Security", q:"On Meraki MX, where do you configure Layer 7 application-based traffic policies?", opts:["L3 Firewall","L7 Firewall","Traffic shaping","Content filtering"], c:1, exp:"<strong>L7 Firewall</strong> in Meraki uses deep packet inspection to identify and block/allow specific applications regardless of port number." },
+    { cat:"Dashboard", q:"What is the maximum number of non-Meraki VPN peers a Meraki MX100 supports?", opts:["5","15","50","Unlimited"], c:1, exp:"<strong>15 non-Meraki peers</strong> on MX100. The number varies by MX model. AutoVPN (Meraki-to-Meraki) supports more peers." },
+    { cat:"Systems Mgr", q:"What is Meraki Systems Manager (SM)?", opts:["A firewall product","An MDM/EMM solution for device management","A switching platform","A wireless controller"], c:1, exp:"<strong>Meraki Systems Manager</strong> is Meraki's MDM/EMM platform for managing endpoints — Windows, Mac, iOS, Android — from the Dashboard." },
+    { cat:"MX", q:"What Meraki feature blocks known malicious sites using threat intelligence?", opts:["L7 Firewall","Intrusion Prevention","Content Filtering + Security Categories","Application Control"], c:2, exp:"<strong>Content Filtering with Security Categories</strong> uses Cisco's threat intelligence to block malicious/phishing/malware sites by category." },
+    { cat:"Dashboard", q:"In Meraki, what does a 'Group Policy' allow you to do?", opts:["Manage API keys","Apply different bandwidth/firewall/VLAN settings to specific users or devices","Configure AutoVPN","Set admin permissions"], c:1, exp:"<strong>Group Policies</strong> apply custom bandwidth limits, firewall rules, VLAN assignments, and content filtering to specific clients or SSIDs." }
+  ]
+};
+
+// All questions combined for speed round
+const allQuestions = Object.entries(banks).flatMap(([cert, qs]) =>
+  qs.map(q => ({...q, cert}))
+);
+
+// ══════════════════════════════════════════
+// QUIZ ENGINE
+// ══════════════════════════════════════════
+const qState = {};
+['ccna','az104','md102','forti','meraki'].forEach(cert => {
+  qState[cert] = { correct:0, wrong:0, streak:0, answered:false, order:[], idx:-1 };
+});
+
+function switchGame(id, btn) {
+  document.querySelectorAll('.game-area').forEach(g => g.classList.remove('active'));
+  document.querySelectorAll('.game-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('game-'+id).classList.add('active');
+  btn.classList.add('active');
+}
+
+function shuffle(arr) {
+  const a = [...arr.keys()];
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+
+function quizNext(cert) {
+  const s = qState[cert];
+  const qs = banks[cert];
+  const btn = document.getElementById(cert+'-btn');
+  const body = document.getElementById(cert+'-body');
+  if(s.answered === false && s.idx >= 0) return;
+  if(s.order.length === 0 || s.idx >= s.order.length-1) { s.order = shuffle(qs); s.idx = -1; }
+  s.idx++;
+  s.answered = false;
+  btn.disabled = true;
+  const q = qs[s.order[s.idx]];
+  const pct = ((s.idx+1)/qs.length*100).toFixed(0);
+  const letters = ['A','B','C','D'];
+  body.innerHTML = `
+    <div class="q-progress"><div class="q-progress-fill" style="width:${pct}%"></div></div>
+    <div class="q-category">${q.cat}</div>
+    <div class="q-text">${q.q}</div>
+    <div class="q-options">
+      ${q.opts.map((o,i)=>`
+        <div class="q-option" id="${cert}-o${i}" onclick="quizAnswer('${cert}',${i},${s.order[s.idx]})">
+          <div class="opt-letter">${letters[i]}</div>${o}
+        </div>`).join('')}
+    </div>
+    <div class="q-explain" id="${cert}-exp">${q.exp}</div>
+  `;
+}
+
+function quizAnswer(cert, chosen, qi) {
+  const s = qState[cert];
+  if(s.answered) return;
+  s.answered = true;
+  const q = banks[cert][qi];
+  document.querySelectorAll(`#${cert}-body .q-option`).forEach(o => o.classList.add('locked'));
+  if(chosen === q.c) {
+    document.getElementById(`${cert}-o${chosen}`).classList.add('correct');
+    s.correct++; s.streak++;
+  } else {
+    document.getElementById(`${cert}-o${chosen}`).classList.add('wrong');
+    document.getElementById(`${cert}-o${q.c}`).classList.add('correct');
+    s.wrong++; s.streak=0;
+  }
+  document.getElementById(`${cert}-exp`).classList.add('show');
+  document.getElementById(`${cert}-c`).textContent = s.correct;
+  document.getElementById(`${cert}-w`).textContent = s.wrong;
+  document.getElementById(`${cert}-s`).textContent = s.streak;
+  document.getElementById(`${cert}-btn`).disabled = false;
+  document.getElementById(`${cert}-btn`).textContent = 'Next Question →';
+}
+
+function quizReset(cert) {
+  const s = qState[cert];
+  s.correct=0; s.wrong=0; s.streak=0; s.answered=false; s.order=[]; s.idx=-1;
+  document.getElementById(`${cert}-c`).textContent='0';
+  document.getElementById(`${cert}-w`).textContent='0';
+  document.getElementById(`${cert}-s`).textContent='0';
+  document.getElementById(`${cert}-body`).innerHTML='<div style="color:var(--muted);font-size:13px;">Press Start to begin.</div>';
+  document.getElementById(`${cert}-btn`).textContent='Start Quiz →';
+  document.getElementById(`${cert}-btn`).disabled=false;
+}
+
+// ══════════════════════════════════════════
+// SPEED ROUND
+// ══════════════════════════════════════════
+let speedState = { running:false, score:0, streak:0, timer:null, timeLeft:30, qOrder:[], qIdx:-1, answered:false };
+
+function speedStart() {
+  speedState = { running:true, score:0, streak:0, timer:null, timeLeft:30, qOrder:shuffle(allQuestions.map((_,i)=>i)), qIdx:-1, answered:false };
+  speedNextQ();
+}
+
+function speedNextQ() {
+  speedState.answered = false;
+  speedState.qIdx++;
+  if(speedState.qIdx >= allQuestions.length) speedState.qOrder = shuffle(allQuestions.map((_,i)=>i)), speedState.qIdx=0;
+  const q = allQuestions[speedState.qOrder[speedState.qIdx]];
+  const certColors = {ccna:'var(--accent)',az104:'var(--violet)',md102:'#38bdf8',forti:'var(--orange)',meraki:'var(--green)'};
+  document.getElementById('speed-body').innerHTML = `
+    <div class="speed-score-bar">
+      <div class="speed-score-box"><div class="speed-score-val" style="color:var(--green)">${speedState.score}</div><div class="speed-score-lbl">Score</div></div>
+      <div class="speed-score-box"><div class="speed-score-val" style="color:var(--yellow)">${speedState.streak}🔥</div><div class="speed-score-lbl">Streak</div></div>
+      <div class="speed-score-box"><div class="speed-score-val" style="color:${certColors[q.cert] || 'var(--accent)'}; font-size:14px;">${q.cert.toUpperCase()}</div><div class="speed-score-lbl">Category</div></div>
+    </div>
+    <div class="speed-q">${q.q}</div>
+    <div class="speed-options">
+      ${q.opts.map((o,i)=>`<div class="speed-opt" id="sp-o${i}" onclick="speedAnswer(${i},${speedState.qOrder[speedState.qIdx]})">${o}</div>`).join('')}
+    </div>
+  `;
+  speedState.timeLeft = 30;
+  updateTimer(30);
+  clearInterval(speedState.timer);
+  speedState.timer = setInterval(()=>{
+    speedState.timeLeft--;
+    updateTimer(speedState.timeLeft);
+    if(speedState.timeLeft <= 0) { clearInterval(speedState.timer); speedTimeUp(); }
+  }, 1000);
+}
+
+function speedAnswer(chosen, qi) {
+  if(speedState.answered) return;
+  speedState.answered = true;
+  clearInterval(speedState.timer);
+  const q = allQuestions[qi];
+  document.querySelectorAll('.speed-opt').forEach(o=>o.classList.add('locked'));
+  if(chosen === q.c) {
+    document.getElementById(`sp-o${chosen}`).classList.add('correct');
+    speedState.score += Math.max(1, speedState.timeLeft);
+    speedState.streak++;
+    setTimeout(speedNextQ, 800);
+  } else {
+    document.getElementById(`sp-o${chosen}`).classList.add('wrong');
+    document.getElementById(`sp-o${q.c}`).classList.add('correct');
+    speedState.streak = 0;
+    setTimeout(speedNextQ, 1200);
+  }
+}
+
+function speedTimeUp() {
+  if(speedState.answered) return;
+  speedState.answered = true;
+  const qi = allQuestions[speedState.qOrder[speedState.qIdx]];
+  document.querySelectorAll('.speed-opt').forEach(o=>o.classList.add('locked'));
+  document.getElementById(`sp-o${qi.c}`)?.classList.add('correct');
+  speedState.streak = 0;
+  setTimeout(speedNextQ, 1200);
+}
+
+function updateTimer(t) {
+  document.getElementById('speed-timer').textContent = t;
+  const circumference = 163;
+  const offset = circumference - (t/30) * circumference;
+  document.getElementById('speed-ring').style.strokeDashoffset = offset;
+  if(t <= 10) document.getElementById('speed-ring').style.stroke = 'var(--red)';
+  else if(t <= 20) document.getElementById('speed-ring').style.stroke = 'var(--yellow)';
+  else document.getElementById('speed-ring').style.stroke = 'var(--pink)';
+}
+
+function speedReset() {
+  clearInterval(speedState.timer);
+  speedState = { running:false, score:0, streak:0, timer:null, timeLeft:30, qOrder:[], qIdx:-1, answered:false };
+  document.getElementById('speed-body').innerHTML = `
+    <div class="speed-start-screen">
+      <div class="speed-start-title">⚡ Speed Round</div>
+      <p class="speed-start-sub">Questions from all 5 certification tracks. 30 seconds each. Can you keep your streak alive?</p>
+      <button class="btn btn-go" style="background:var(--pink);font-size:14px;padding:14px 32px;" onclick="speedStart()">Let's Go →</button>
+    </div>`;
+  document.getElementById('speed-timer').textContent = '30';
+  document.getElementById('speed-ring').style.strokeDashoffset = '0';
+  document.getElementById('speed-ring').style.stroke = 'var(--pink)';
+}
+</script>
+</body>
+</html>

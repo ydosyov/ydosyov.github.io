@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Faith · Yao Dossou-Yovo</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=DM+Sans:wght@300;400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --midnight: #05040a;
+  --deep: #0c0a14;
+  --card: #110f1c;
+  --card2: #17142a;
+  --gold: #c9913a;
+  --gold-bright: #e8b45a;
+  --gold-pale: #f5d98a;
+  --gold-dim: #6b4b1a;
+  --cream: #f0e8d6;
+  --cream-dim: rgba(240,232,214,0.6);
+  --cream-muted: rgba(240,232,214,0.35);
+  --border: rgba(201,145,58,0.18);
+  --border-bright: rgba(201,145,58,0.4);
+  --serif: 'Playfair Display', Georgia, serif;
+  --sans: 'DM Sans', sans-serif;
+  --mono: 'IBM Plex Mono', monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--midnight);
+  color: var(--cream);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.7;
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+/* ── ATMOSPHERIC LAYERS ── */
+.atmos {
+  position: fixed; inset: 0; pointer-events: none; z-index: 0;
+}
+.atmos-1 {
+  background:
+    radial-gradient(ellipse 80% 60% at 50% -10%, rgba(201,145,58,0.1) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 40% at 10% 80%, rgba(201,145,58,0.04) 0%, transparent 50%),
+    radial-gradient(ellipse 30% 30% at 90% 60%, rgba(100,60,10,0.05) 0%, transparent 50%);
+}
+.atmos-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  opacity: 0.5;
+}
+/* Candle light particles */
+.spark { position: absolute; border-radius: 50%; pointer-events: none; }
+
+/* ── NAV ── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  background: rgba(5,4,10,0.85); backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 0;
+}
+nav .inner {
+  max-width: 980px; margin: 0 auto; padding: 0 28px;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.nav-logo { font-family: var(--mono); font-weight: 500; font-size: 13px; color: var(--cream); text-decoration: none; letter-spacing: 0.05em; }
+.nav-logo span { color: var(--gold); }
+.nav-back { color: var(--gold); font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; text-decoration: none; text-transform: uppercase; transition: color 0.2s; }
+.nav-back:hover { color: var(--gold-bright); }
+
+/* ── WRAPPER ── */
+.wrap { max-width: 980px; margin: 0 auto; padding: 0 28px; position: relative; z-index: 1; }
+
+/* ── HERO ── */
+#hero {
+  padding: 130px 0 80px;
+  text-align: center;
+  position: relative;
+}
+.flame-wrap {
+  display: inline-block;
+  margin-bottom: 28px;
+  animation: float 4s ease-in-out infinite;
+  filter: drop-shadow(0 0 24px rgba(201,145,58,0.6));
+}
+@keyframes float { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-8px);} }
+
+.flame-svg { width: 48px; height: 64px; }
+
+.hero-eyebrow {
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.25em;
+  text-transform: uppercase; color: var(--gold); margin-bottom: 20px;
+  opacity: 0; animation: up 0.8s 0.2s ease forwards;
+}
+.hero-title {
+  font-family: var(--serif); font-size: clamp(44px, 8vw, 84px);
+  font-weight: 900; line-height: 1.0; color: var(--cream);
+  margin-bottom: 20px; letter-spacing: -0.02em;
+  opacity: 0; animation: up 0.8s 0.35s ease forwards;
+}
+.hero-title em { color: var(--gold-bright); font-style: italic; }
+.hero-sub {
+  font-size: 17px; color: var(--cream-dim); max-width: 440px;
+  margin: 0 auto 36px; font-weight: 300;
+  opacity: 0; animation: up 0.8s 0.5s ease forwards;
+}
+
+/* ── DAILY VERSE ── */
+#verse-section {
+  padding: 0 0 100px;
+  opacity: 0; animation: up 0.8s 0.65s ease forwards;
+}
+.verse-card {
+  background: var(--card);
+  border: 1px solid var(--border-bright);
+  border-radius: 20px;
+  padding: 48px 52px;
+  position: relative;
+  overflow: hidden;
+  text-align: center;
+}
+.verse-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, transparent, var(--gold), var(--gold-bright), var(--gold), transparent);
+}
+.verse-card::after {
+  content: '❝';
+  position: absolute; top: -20px; left: 40px;
+  font-size: 140px; color: rgba(201,145,58,0.06);
+  font-family: var(--serif); line-height: 1; pointer-events: none;
+}
+.verse-day-label {
+  font-family: var(--mono); font-size: 10px; letter-spacing: 0.2em;
+  text-transform: uppercase; color: var(--gold-dim); margin-bottom: 16px;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+}
+.verse-day-label::before, .verse-day-label::after {
+  content: ''; display: inline-block; width: 40px; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold-dim));
+}
+.verse-day-label::after { background: linear-gradient(90deg, var(--gold-dim), transparent); }
+.verse-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--gold); display: inline-block; animation: pulse-dot 2s infinite; }
+@keyframes pulse-dot { 0%,100%{opacity:1;transform:scale(1);} 50%{opacity:0.4;transform:scale(0.6);} }
+
+.verse-text {
+  font-family: var(--serif); font-size: clamp(20px, 3vw, 28px);
+  font-style: italic; color: var(--cream); line-height: 1.55;
+  margin-bottom: 20px; position: relative; z-index: 1;
+  transition: opacity 0.5s ease;
+}
+.verse-ref {
+  font-family: var(--mono); font-size: 12px; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--gold); position: relative; z-index: 1;
+}
+.verse-theme {
+  display: inline-block; margin-top: 12px;
+  background: rgba(201,145,58,0.1); border: 1px solid rgba(201,145,58,0.2);
+  border-radius: 100px; padding: 3px 14px;
+  font-size: 11px; color: var(--gold-dim); letter-spacing: 0.08em;
+}
+
+/* ── KOINONIA ── */
+#koinonia { padding: 0 0 100px; }
+.koin-header { margin-bottom: 40px; }
+.section-eyebrow {
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.2em;
+  text-transform: uppercase; color: var(--gold); margin-bottom: 10px;
+  display: flex; align-items: center; gap: 12px;
+}
+.section-eyebrow::after { content:''; flex:1; height:1px; background: linear-gradient(90deg, var(--border), transparent); }
+.section-heading {
+  font-family: var(--serif); font-size: clamp(28px, 4vw, 42px);
+  font-weight: 700; color: var(--cream); line-height: 1.15;
+}
+
+.koin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+@media(max-width:680px) { .koin-grid { grid-template-columns: 1fr; } }
+.koin-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+  padding: 32px; text-decoration: none; display: block;
+  transition: border-color 0.25s, transform 0.25s, box-shadow 0.25s;
+  position: relative; overflow: hidden;
+}
+.koin-card::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 50% 0%, rgba(201,145,58,0.06) 0%, transparent 60%);
+  opacity: 0; transition: opacity 0.3s;
+}
+.koin-card:hover { border-color: var(--border-bright); transform: translateY(-4px); box-shadow: 0 20px 50px rgba(0,0,0,0.4); }
+.koin-card:hover::before { opacity: 1; }
+.koin-platform {
+  font-family: var(--mono); font-size: 10px; letter-spacing: 0.15em;
+  text-transform: uppercase; color: var(--gold-dim); margin-bottom: 16px;
+  display: flex; align-items: center; gap: 8px;
+}
+.platform-dot { width: 8px; height: 8px; border-radius: 50%; }
+.yt-dot { background: #ff0000; box-shadow: 0 0 8px rgba(255,0,0,0.5); }
+.x-dot { background: var(--cream); box-shadow: 0 0 8px rgba(240,232,214,0.3); }
+.koin-icon { font-size: 36px; margin-bottom: 14px; display: block; }
+.koin-name {
+  font-family: var(--serif); font-size: 22px; font-weight: 700;
+  color: var(--cream); margin-bottom: 8px; line-height: 1.2;
+}
+.koin-handle { font-family: var(--mono); font-size: 12px; color: var(--gold); margin-bottom: 14px; }
+.koin-desc { font-size: 13px; color: var(--cream-muted); line-height: 1.65; margin-bottom: 20px; }
+.koin-cta {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--gold);
+  border-bottom: 1px solid rgba(201,145,58,0.3); padding-bottom: 2px;
+  transition: border-color 0.2s, color 0.2s;
+}
+.koin-card:hover .koin-cta { color: var(--gold-bright); border-color: var(--gold-bright); }
+
+/* ── EVENTS ── */
+#events { padding: 0 0 100px; }
+.events-topbar {
+  display: flex; justify-content: space-between; align-items: flex-end;
+  margin-bottom: 32px; flex-wrap: wrap; gap: 16px;
+}
+.add-event-btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(201,145,58,0.1); border: 1px solid var(--border-bright);
+  border-radius: 8px; padding: 10px 18px;
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--gold); cursor: pointer;
+  transition: all 0.2s; font-weight: 500;
+}
+.add-event-btn:hover { background: rgba(201,145,58,0.18); transform: translateY(-1px); }
+
+/* Event modal */
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 200;
+  background: rgba(5,4,10,0.85); backdrop-filter: blur(8px);
+  display: flex; align-items: center; justify-content: center;
+  padding: 24px; opacity: 0; pointer-events: none; transition: opacity 0.3s;
+}
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+.modal {
+  background: var(--card2); border: 1px solid var(--border-bright);
+  border-radius: 20px; padding: 36px; width: 100%; max-width: 520px;
+  max-height: 90vh; overflow-y: auto;
+  transform: translateY(20px); transition: transform 0.3s;
+}
+.modal-overlay.open .modal { transform: translateY(0); }
+.modal-title {
+  font-family: var(--serif); font-size: 24px; font-weight: 700;
+  color: var(--cream); margin-bottom: 6px;
+}
+.modal-sub { font-size: 13px; color: var(--cream-muted); margin-bottom: 28px; }
+.field { margin-bottom: 18px; }
+.field label { display: block; font-family: var(--mono); font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--gold-dim); margin-bottom: 6px; }
+.field input, .field textarea, .field select {
+  width: 100%; background: var(--card); border: 1px solid var(--border);
+  border-radius: 8px; padding: 11px 14px; color: var(--cream);
+  font-family: var(--sans); font-size: 13px; outline: none;
+  transition: border-color 0.2s;
+}
+.field input:focus, .field textarea:focus { border-color: var(--gold); }
+.field textarea { resize: vertical; min-height: 80px; }
+.img-upload-area {
+  border: 2px dashed var(--border); border-radius: 10px; padding: 28px;
+  text-align: center; cursor: pointer; transition: border-color 0.2s;
+  color: var(--cream-muted); font-size: 13px;
+}
+.img-upload-area:hover { border-color: var(--gold-dim); }
+.img-preview { width: 100%; border-radius: 8px; margin-top: 12px; display: none; }
+.modal-actions { display: flex; gap: 10px; margin-top: 24px; }
+.btn-save {
+  flex: 1; background: var(--gold); color: var(--midnight);
+  border: none; border-radius: 8px; padding: 13px;
+  font-family: var(--mono); font-size: 12px; letter-spacing: 0.1em;
+  text-transform: uppercase; font-weight: 600; cursor: pointer;
+  transition: background 0.2s;
+}
+.btn-save:hover { background: var(--gold-bright); }
+.btn-cancel {
+  background: transparent; border: 1px solid var(--border); color: var(--cream-dim);
+  border-radius: 8px; padding: 13px 20px;
+  font-family: var(--mono); font-size: 12px; letter-spacing: 0.1em;
+  text-transform: uppercase; cursor: pointer; transition: border-color 0.2s;
+}
+.btn-cancel:hover { border-color: var(--gold); color: var(--gold); }
+
+/* Events grid */
+.events-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+.event-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+  overflow: hidden; transition: transform 0.2s, border-color 0.2s;
+  position: relative;
+}
+.event-card:hover { transform: translateY(-3px); border-color: var(--border-bright); }
+.event-img-wrap { width: 100%; height: 180px; overflow: hidden; background: var(--card2); position: relative; }
+.event-img-wrap img { width: 100%; height: 100%; object-fit: cover; }
+.event-img-placeholder {
+  width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
+  font-size: 48px; color: rgba(201,145,58,0.2);
+}
+.event-body { padding: 20px 22px; }
+.event-date {
+  font-family: var(--mono); font-size: 10px; letter-spacing: 0.15em;
+  text-transform: uppercase; color: var(--gold); margin-bottom: 8px;
+  display: flex; align-items: center; gap: 6px;
+}
+.event-badge {
+  display: inline-block; background: rgba(201,145,58,0.15); border: 1px solid rgba(201,145,58,0.25);
+  border-radius: 100px; padding: 2px 10px; font-size: 10px; color: var(--gold-bright);
+  letter-spacing: 0.08em; margin-left: auto;
+}
+.event-title { font-family: var(--serif); font-size: 18px; font-weight: 700; color: var(--cream); margin-bottom: 8px; line-height: 1.3; }
+.event-desc { font-size: 12px; color: var(--cream-muted); line-height: 1.6; margin-bottom: 12px; }
+.event-location { font-family: var(--mono); font-size: 11px; color: var(--gold-dim); }
+.event-delete {
+  position: absolute; top: 10px; right: 10px;
+  background: rgba(5,4,10,0.7); border: 1px solid rgba(239,68,68,0.3);
+  border-radius: 6px; padding: 4px 8px; font-size: 11px; color: #fca5a5;
+  cursor: pointer; font-family: var(--mono); opacity: 0; transition: opacity 0.2s;
+}
+.event-card:hover .event-delete { opacity: 1; }
+.event-delete:hover { background: rgba(239,68,68,0.15); }
+.events-empty {
+  text-align: center; padding: 60px 20px;
+  color: var(--cream-muted); font-style: italic; font-family: var(--serif); font-size: 18px;
+  border: 1px dashed var(--border); border-radius: 16px;
+}
+.events-empty p { margin-top: 8px; font-family: var(--sans); font-size: 13px; font-style: normal; color: var(--gold-dim); }
+
+/* ── PERSONAL ── */
+#personal { padding: 0 0 100px; }
+.personal-inner {
+  background: var(--card); border: 1px solid var(--border); border-radius: 20px;
+  padding: 52px 60px; position: relative; overflow: hidden;
+}
+.personal-inner::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--gold-dim), var(--gold), var(--gold-dim), transparent);
+}
+.personal-text {
+  font-family: var(--serif); font-size: clamp(18px, 2.5vw, 22px);
+  color: var(--cream-dim); line-height: 1.8; margin-bottom: 20px;
+}
+.personal-text strong { color: var(--gold-bright); font-weight: 700; }
+.closing-verse {
+  font-family: var(--serif); font-size: 20px; font-style: italic;
+  color: var(--gold-pale); text-align: center; margin-top: 36px;
+  padding-top: 32px; border-top: 1px solid var(--border);
+}
+.closing-ref { text-align: center; font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; color: var(--gold-dim); margin-top: 8px; }
+
+/* ── FOOTER ── */
+footer {
+  padding: 28px 0; border-top: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: center;
+  flex-wrap: wrap; gap: 12px;
+}
+.footer-name { font-family: var(--serif); font-size: 16px; font-weight: 700; color: var(--cream); }
+.footer-right { font-family: var(--mono); font-size: 11px; color: var(--gold-dim); }
+
+/* ── ANIMATIONS ── */
+@keyframes up { from{opacity:0;transform:translateY(22px);} to{opacity:1;transform:translateY(0);} }
+.fade-up { opacity: 0; transform: translateY(24px); transition: opacity 0.7s ease, transform 0.7s ease; }
+.fade-up.visible { opacity: 1; transform: translateY(0); }
+
+/* ── RESPONSIVE ── */
+@media(max-width:680px) {
+  .koin-grid { grid-template-columns: 1fr; }
+  .personal-inner { padding: 32px 24px; }
+  .verse-card { padding: 32px 24px; }
+}
+</style>
+</head>
+<body>
+
+<!-- Atmospheric layers -->
+<div class="atmos atmos-1"></div>
+<div class="atmos atmos-grain"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="inner">
+    <a href="index.html" class="nav-logo">YDY<span>.</span></a>
+    <a href="index.html" class="nav-back">← Portfolio</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="wrap">
+    <div class="flame-wrap">
+      <svg class="flame-svg" viewBox="0 0 48 64" fill="none">
+        <path d="M24 60C24 60 6 46 6 30C6 18 14 8 24 4C24 4 20 16 26 22C26 22 22 12 32 8C32 8 42 18 42 30C42 46 24 60 24 60Z" fill="url(#flameGrad)" opacity="0.9"/>
+        <path d="M24 54C24 54 12 44 12 32C12 24 18 16 24 12C24 12 22 20 26 24C26 24 24 18 30 14C30 14 38 22 38 32C38 44 24 54 24 54Z" fill="url(#flameGrad2)"/>
+        <path d="M24 46C24 46 18 40 18 34C18 30 21 26 24 24C24 24 23 28 25 30C25 30 24 27 27 25C27 25 30 30 30 34C30 40 24 46 24 46Z" fill="rgba(255,240,180,0.7)"/>
+        <defs>
+          <linearGradient id="flameGrad" x1="24" y1="4" x2="24" y2="60" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#c9913a"/>
+            <stop offset="60%" stop-color="#e8b45a"/>
+            <stop offset="100%" stop-color="#c9913a"/>
+          </linearGradient>
+          <linearGradient id="flameGrad2" x1="24" y1="12" x2="24" y2="54" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#f5d98a"/>
+            <stop offset="100%" stop-color="#c9913a"/>
+          </linearGradient>
+        </defs>
+      </svg>
+    </div>
+    <div class="hero-eyebrow">Faith &amp; Conviction</div>
+    <h1 class="hero-title">Rooted in <em>Faith</em>,<br>Walking in Purpose</h1>
+    <p class="hero-sub">Every skill, every certification, every solved problem — offered back to the One who gave the mind to solve it.</p>
+  </div>
+</section>
+
+<!-- DAILY VERSE -->
+<section id="verse-section">
+  <div class="wrap">
+    <div class="verse-card" id="verse-card">
+      <div class="verse-day-label">
+        <span class="verse-dot"></span>
+        <span id="verse-date-label">Today's Word</span>
+        <span class="verse-dot"></span>
+      </div>
+      <div class="verse-text" id="verse-text">Loading today's verse...</div>
+      <div class="verse-ref" id="verse-ref"></div>
+      <div class="verse-theme" id="verse-theme"></div>
+    </div>
+  </div>
+</section>
+
+<!-- KOINONIA -->
+<section id="koinonia">
+  <div class="wrap">
+    <div class="koin-header fade-up">
+      <div class="section-eyebrow">Ministry I Follow</div>
+      <h2 class="section-heading">Koinonia Global Ministry<br><em style="font-size:0.7em;color:var(--gold);">Apostle Joshua Selman Nimmak</em></h2>
+    </div>
+    <div class="koin-grid fade-up">
+
+      <a href="https://www.youtube.com/@KoinoniaGlobal" target="_blank" rel="noopener" class="koin-card">
+        <div class="koin-platform"><span class="platform-dot yt-dot"></span>YouTube</div>
+        <span class="koin-icon">▶️</span>
+        <div class="koin-name">Koinonia Global<br>on YouTube</div>
+        <div class="koin-handle">@KoinoniaGlobal</div>
+        <p class="koin-desc">The primary home for Apostle Joshua Selman's teachings — sermons, live services, prophetic messages, and discipleship content. Thousands of messages that will transform your understanding of faith, prayer, and Kingdom living.</p>
+        <span class="koin-cta">Watch on YouTube →</span>
+      </a>
+
+      <a href="https://x.com/koinoniaeni" target="_blank" rel="noopener" class="koin-card">
+        <div class="koin-platform"><span class="platform-dot x-dot"></span>X (Twitter)</div>
+        <span class="koin-icon">𝕏</span>
+        <div class="koin-name">Koinonia<br>on X</div>
+        <div class="koin-handle">@koinoniaeni</div>
+        <p class="koin-desc">The official Koinonia X account — real-time prophetic declarations, Kingdom insights, event announcements, and Spirit-led updates from Apostle Joshua Selman and the Koinonia family.</p>
+        <span class="koin-cta">Follow on X →</span>
+      </a>
+
+      <a href="https://www.instagram.com/koinoniaglobal" target="_blank" rel="noopener" class="koin-card" style="grid-column: 1 / -1;">
+        <div class="koin-platform"><span class="platform-dot" style="background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);box-shadow:0 0 8px rgba(220,39,67,0.5);"></span>Instagram</div>
+        <span class="koin-icon">📸</span>
+        <div class="koin-name">Koinonia Global on Instagram</div>
+        <div class="koin-handle">@koinoniaglobal</div>
+        <p class="koin-desc">Photos, reels, and visual highlights from Koinonia services, events, and Kingdom moments around the world. Follow for behind-the-scenes glimpses of the ministry and powerful short-form content from Apostle Joshua Selman.</p>
+        <span class="koin-cta">Follow on Instagram →</span>
+      </a>
+
+    </div>
+  </div>
+</section>
+
+<!-- EVENTS -->
+<section id="events">
+  <div class="wrap">
+    <div class="events-topbar fade-up">
+      <div>
+        <div class="section-eyebrow">Kingdom Events</div>
+        <h2 class="section-heading">Special Events &amp; Gatherings</h2>
+      </div>
+      <button class="add-event-btn" onclick="openModal()">✦ Add Event</button>
+    </div>
+
+    <div class="events-grid fade-up" id="events-grid">
+      <!-- Populated by JS -->
+    </div>
+  </div>
+</section>
+
+<!-- PERSONAL -->
+<section id="personal">
+  <div class="wrap">
+    <div class="personal-inner fade-up">
+      <p class="personal-text">
+        Everything I do — in technology, in relationships, in service — flows from a foundation of <strong>faith in Jesus Christ</strong>. My skills, my drive, my desire to serve well: none of it exists apart from the conviction that I was created with purpose, and that purpose is meant to be lived fully.
+      </p>
+      <p class="personal-text">
+        I believe that <strong>excellence is an act of worship</strong>. Showing up prepared, solving hard problems with integrity, documenting my work so others can benefit — these reflect something deeper: a belief that how we work matters as much as what we build.
+      </p>
+      <p class="personal-text">
+        My faith has been shaped and deepened through the teaching of <strong>Apostle Joshua Selman</strong> and Koinonia Global Ministry — a community rooted in the Word, anchored in love, committed to raising a generation excellent in both spirit and service.
+      </p>
+      <div class="closing-verse">"Seek first His kingdom and His righteousness,<br>and all these things will be given to you as well."</div>
+      <div class="closing-ref">Matthew 6:33</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;width:100%;">
+    <div class="footer-name">Yao Dossou-Yovo</div>
+    <div class="footer-right">dossouyovosam@gmail.com · Queens, NY</div>
+  </div>
+</footer>
+
+<!-- ADD EVENT MODAL -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <div class="modal-title">Add an Event ✦</div>
+    <div class="modal-sub">Share a special Kingdom moment — a conference, revival, or gathering.</div>
+
+    <div class="field">
+      <label>Event Title</label>
+      <input type="text" id="ev-title" placeholder="e.g. Sound of Revival UK 2026"/>
+    </div>
+    <div class="field">
+      <label>Date</label>
+      <input type="text" id="ev-date" placeholder="e.g. July 12–14, 2026"/>
+    </div>
+    <div class="field">
+      <label>Location</label>
+      <input type="text" id="ev-location" placeholder="e.g. London, UK"/>
+    </div>
+    <div class="field">
+      <label>Description</label>
+      <textarea id="ev-desc" placeholder="A brief description of the event..."></textarea>
+    </div>
+    <div class="field">
+      <label>Badge / Tag (optional)</label>
+      <input type="text" id="ev-badge" placeholder="e.g. LIVE · UPCOMING · REVIVAL"/>
+    </div>
+    <div class="field">
+      <label>Event Photo (optional)</label>
+      <div class="img-upload-area" onclick="document.getElementById('ev-img-input').click()">
+        <div>📸 Click to upload a photo</div>
+        <div style="font-size:11px;margin-top:4px;color:var(--gold-dim);">JPG, PNG — displayed on the event card</div>
+        <input type="file" id="ev-img-input" accept="image/*" style="display:none" onchange="previewImg(this)"/>
+      </div>
+      <img id="ev-img-preview" class="img-preview"/>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-save" onclick="saveEvent()">Save Event ✦</button>
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════
+// DAILY VERSE ENGINE
+// ══════════════════════════════════════════════════════
+const verses = [
+  { text: "For God so loved the world that he gave his one and only Son, that whoever believes in him shall not perish but have eternal life.", ref: "John 3:16", theme: "Salvation" },
+  { text: "The Lord bless you and keep you; the Lord make his face shine on you and be gracious to you; the Lord turn his face toward you and give you peace.", ref: "Numbers 6:24–26", theme: "Blessing" },
+  { text: "Trust in the Lord with all your heart and lean not on your own understanding; in all your ways submit to him, and he will make your paths straight.", ref: "Proverbs 3:5–6", theme: "Faith & Wisdom" },
+  { text: "Now faith is confidence in what we hope for and assurance about what we do not see.", ref: "Hebrews 11:1", theme: "Faith" },
+  { text: "The Lord is my shepherd, I lack nothing. He makes me lie down in green pastures, he leads me beside quiet waters, he refreshes my soul.", ref: "Psalm 23:1–3", theme: "Provision & Peace" },
+  { text: "Love is patient, love is kind. It does not envy, it does not boast, it is not proud. It always protects, always trusts, always hopes, always perseveres.", ref: "1 Corinthians 13:4,7", theme: "Love" },
+  { text: "I can do all this through him who gives me strength.", ref: "Philippians 4:13", theme: "Strength & Faith" },
+  { text: "For it is by grace you have been saved, through faith — and this is not from yourselves, it is the gift of God.", ref: "Ephesians 2:8", theme: "Salvation & Grace" },
+  { text: "Let your light shine before others, that they may see your good deeds and glorify your Father in heaven.", ref: "Matthew 5:16", theme: "Purpose" },
+  { text: "The Lord is close to the brokenhearted and saves those who are crushed in spirit.", ref: "Psalm 34:18", theme: "Mercy & Comfort" },
+  { text: "And we know that in all things God works for the good of those who love him, who have been called according to his purpose.", ref: "Romans 8:28", theme: "Faith & Hope" },
+  { text: "Ask and it will be given to you; seek and you will find; knock and the door will be opened to you.", ref: "Matthew 7:7", theme: "Prayer & Faith" },
+  { text: "The Lord your God is with you, the Mighty Warrior who saves. He will take great delight in you; in his love he will no longer rebuke you, but will rejoice over you with singing.", ref: "Zephaniah 3:17", theme: "Love & Favor" },
+  { text: "Fear not, for I am with you; be not dismayed, for I am your God; I will strengthen you, I will help you, I will uphold you with my righteous right hand.", ref: "Isaiah 41:10", theme: "Courage & Faith" },
+  { text: "If any of you lacks wisdom, you should ask God, who gives generously to all without finding fault, and it will be given to you.", ref: "James 1:5", theme: "Wisdom" },
+  { text: "Give thanks to the Lord, for he is good; his love endures forever.", ref: "Psalm 107:1", theme: "Gratitude & Love" },
+  { text: "The Lord is my light and my salvation — whom shall I fear? The Lord is the stronghold of my life — of whom shall I be afraid?", ref: "Psalm 27:1", theme: "Faith & Courage" },
+  { text: "Delight yourself in the Lord, and he will give you the desires of your heart.", ref: "Psalm 37:4", theme: "Faith & Favor" },
+  { text: "Cast all your anxiety on him because he cares for you.", ref: "1 Peter 5:7", theme: "Caring & Peace" },
+  { text: "But those who hope in the Lord will renew their strength. They will soar on wings like eagles; they will run and not grow weary, they will walk and not be faint.", ref: "Isaiah 40:31", theme: "Strength & Hope" },
+  { text: "Blessed are the pure in heart, for they will see God.", ref: "Matthew 5:8", theme: "Blessing" },
+  { text: "The grace of our Lord was poured out on me abundantly, along with the faith and love that are in Christ Jesus.", ref: "1 Timothy 1:14", theme: "Grace & Love" },
+  { text: "May the God of hope fill you with all joy and peace as you trust in him, so that you may overflow with hope by the power of the Holy Spirit.", ref: "Romans 15:13", theme: "Hope & Peace" },
+  { text: "For the Lord God is a sun and shield; the Lord bestows favor and honor; no good thing does he withhold from those whose walk is blameless.", ref: "Psalm 84:11", theme: "Favor & Blessing" },
+  { text: "She is clothed with strength and dignity; she can laugh at the days to come.", ref: "Proverbs 31:25", theme: "Strength" },
+  { text: "The Lord your God will bless you in all your harvest and in all the work of your hands, and your joy will be complete.", ref: "Deuteronomy 16:15", theme: "Blessing & Favor" },
+  { text: "For I know the plans I have for you, declares the Lord — plans to prosper you and not to harm you, plans to give you hope and a future.", ref: "Jeremiah 29:11", theme: "Hope & Purpose" },
+  { text: "The steadfast love of the Lord never ceases; his mercies never come to an end; they are new every morning; great is your faithfulness.", ref: "Lamentations 3:22–23", theme: "Mercy & Love" },
+  { text: "Whoever believes in me, as Scripture has said, rivers of living water will flow from within them.", ref: "John 7:38", theme: "Faith & Salvation" },
+  { text: "For we are God's handiwork, created in Christ Jesus to do good works, which God prepared in advance for us to do.", ref: "Ephesians 2:10", theme: "Purpose" },
+  { text: "Be strong and courageous. Do not be afraid; do not be discouraged, for the Lord your God will be with you wherever you go.", ref: "Joshua 1:9", theme: "Courage & Faith" }
+];
+
+function loadDailyVerse() {
+  const now = new Date();
+  const dayOfYear = Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 86400000);
+  const idx = dayOfYear % verses.length;
+  const v = verses[idx];
+
+  const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const label = `${days[now.getDay()]}, ${months[now.getMonth()]} ${now.getDate()}, ${now.getFullYear()}`;
+
+  document.getElementById('verse-date-label').textContent = label;
+  document.getElementById('verse-text').textContent = `"${v.text}"`;
+  document.getElementById('verse-ref').textContent = `— ${v.ref}`;
+  document.getElementById('verse-theme').textContent = v.theme;
+}
+loadDailyVerse();
+
+// ══════════════════════════════════════════════════════
+// EVENTS ENGINE (localStorage persistence)
+// ══════════════════════════════════════════════════════
+let events = [];
+
+function loadEvents() {
+  try {
+    const stored = localStorage.getItem('faith-events');
+    if (stored) events = JSON.parse(stored);
+  } catch(e) { events = []; }
+
+  // Seed with Sound of Revival if no events yet
+  if (events.length === 0) {
+    events = [{
+      id: Date.now(),
+      title: "Sound of Revival UK 2026",
+      date: "2026",
+      location: "United Kingdom",
+      desc: "A mighty gathering of believers in the UK — worship, the Word, and the manifest presence of God. Hosted by Koinonia Global Ministry.",
+      badge: "UPCOMING",
+      img: null
+    }];
+    saveEvents();
+  }
+  renderEvents();
+}
+
+function saveEvents() {
+  try { localStorage.setItem('faith-events', JSON.stringify(events)); } catch(e) {}
+}
+
+function renderEvents() {
+  const grid = document.getElementById('events-grid');
+  if (events.length === 0) {
+    grid.innerHTML = `<div class="events-empty" style="grid-column:1/-1;">✦<p>No events yet. Click "Add Event" to add the first one.</p></div>`;
+    return;
+  }
+  grid.innerHTML = events.map((ev, i) => `
+    <div class="event-card">
+      <button class="event-delete" onclick="deleteEvent(${i})">✕ Remove</button>
+      <div class="event-img-wrap">
+        ${ev.img
+          ? `<img src="${ev.img}" alt="${ev.title}"/>`
+          : `<div class="event-img-placeholder">✦</div>`}
+      </div>
+      <div class="event-body">
+        <div class="event-date">
+          📅 ${ev.date}
+          ${ev.badge ? `<span class="event-badge">${ev.badge}</span>` : ''}
+        </div>
+        <div class="event-title">${ev.title}</div>
+        ${ev.desc ? `<div class="event-desc">${ev.desc}</div>` : ''}
+        ${ev.location ? `<div class="event-location">📍 ${ev.location}</div>` : ''}
+      </div>
+    </div>
+  `).join('');
+}
+
+function deleteEvent(i) {
+  if (confirm('Remove this event?')) {
+    events.splice(i, 1);
+    saveEvents();
+    renderEvents();
+  }
+}
+
+// Modal
+function openModal() {
+  document.getElementById('modal-overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+  document.body.style.overflow = '';
+  // Reset form
+  ['ev-title','ev-date','ev-location','ev-desc','ev-badge'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('ev-img-preview').style.display = 'none';
+  document.getElementById('ev-img-preview').src = '';
+  document.getElementById('ev-img-input').value = '';
+}
+
+let pendingImgData = null;
+function previewImg(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    pendingImgData = e.target.result;
+    const preview = document.getElementById('ev-img-preview');
+    preview.src = pendingImgData;
+    preview.style.display = 'block';
+  };
+  reader.readAsDataURL(file);
+}
+
+function saveEvent() {
+  const title = document.getElementById('ev-title').value.trim();
+  if (!title) { alert('Please enter an event title.'); return; }
+  const ev = {
+    id: Date.now(),
+    title,
+    date: document.getElementById('ev-date').value.trim() || 'Date TBD',
+    location: document.getElementById('ev-location').value.trim(),
+    desc: document.getElementById('ev-desc').value.trim(),
+    badge: document.getElementById('ev-badge').value.trim().toUpperCase(),
+    img: pendingImgData || null
+  };
+  events.unshift(ev);
+  pendingImgData = null;
+  saveEvents();
+  renderEvents();
+  closeModal();
+}
+
+// Close modal on overlay click
+document.getElementById('modal-overlay').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+loadEvents();
+
+// ══════════════════════════════════════════════════════
+// SCROLL ANIMATIONS
+// ══════════════════════════════════════════════════════
+const observer = new IntersectionObserver(entries => {
+  entries.forEach((entry, i) => {
+    if (entry.isIntersecting) {
+      setTimeout(() => entry.target.classList.add('visible'), i * 80);
+      observer.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.08 });
+document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+// ══════════════════════════════════════════════════════
+// FLOATING SPARK PARTICLES
+// ══════════════════════════════════════════════════════
+function createSparks() {
+  const colors = ['rgba(201,145,58,0.6)','rgba(232,180,90,0.4)','rgba(245,217,138,0.3)'];
+  for (let i = 0; i < 12; i++) {
+    const spark = document.createElement('div');
+    spark.className = 'spark';
+    const size = Math.random() * 3 + 1;
+    spark.style.cssText = `
+      width:${size}px; height:${size}px;
+      background:${colors[Math.floor(Math.random()*colors.length)]};
+      left:${Math.random()*100}%;
+      top:${Math.random()*100}%;
+      animation: sparkFloat ${6+Math.random()*8}s ${Math.random()*5}s ease-in-out infinite;
+    `;
+    document.querySelector('.atmos-1').appendChild(spark);
+  }
+}
+const sparkStyle = document.createElement('style');
+sparkStyle.textContent = `
+  @keyframes sparkFloat {
+    0%{transform:translateY(0) scale(1);opacity:0;}
+    20%{opacity:1;}
+    80%{opacity:0.5;}
+    100%{transform:translateY(-120px) scale(0.3);opacity:0;}
+  }
+`;
+document.head.appendChild(sparkStyle);
+createSparks();
+</script>
+</body>
+</html>
