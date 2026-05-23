@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>VMware & Unifi Lab Games · Yao Dossou-Yovo</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Syne:wght@400;700;800&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg:#050810;--surface:#0b1018;--s2:#111822;--s3:#182030;
+  --vm:#607fff;--vm2:#3d5afe;--vm3:rgba(96,127,255,0.15);
+  --uni:#0086ff;--uni2:#0059d6;--uni3:rgba(0,134,255,0.15);
+  --green:#10b981;--red:#ef4444;--yellow:#f59e0b;--pink:#f472b6;
+  --text:#e2e8f0;--muted:#4e6070;
+  --bvm:rgba(96,127,255,0.18);--buni:rgba(0,134,255,0.18);
+  --font-head:'Syne',sans-serif;--font-mono:'IBM Plex Mono',monospace;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:var(--font-mono);font-size:14px;line-height:1.7;overflow-x:hidden;min-height:100vh;}
+body::before{content:'';position:fixed;inset:0;background-image:radial-gradient(ellipse at 15% 20%,rgba(96,127,255,0.06) 0%,transparent 50%),radial-gradient(ellipse at 85% 70%,rgba(0,134,255,0.05) 0%,transparent 50%),linear-gradient(rgba(96,127,255,0.015) 1px,transparent 1px),linear-gradient(90deg,rgba(0,134,255,0.015) 1px,transparent 1px);background-size:100% 100%,100% 100%,48px 48px,48px 48px;pointer-events:none;z-index:0;}
+
+nav{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(5,8,16,0.92);backdrop-filter:blur(16px);border-bottom:1px solid rgba(96,127,255,0.12);padding:14px 0;}
+nav .inner{max-width:1100px;margin:0 auto;padding:0 24px;display:flex;justify-content:space-between;align-items:center;}
+.nav-logo{font-family:var(--font-head);font-weight:800;font-size:14px;color:#fff;text-decoration:none;}
+.nav-logo span{color:var(--vm);}
+.nav-links{display:flex;gap:20px;}
+.nav-link{color:var(--muted);font-size:11px;letter-spacing:0.1em;text-decoration:none;text-transform:uppercase;transition:color 0.2s;}
+.nav-link:hover{color:var(--vm);}
+
+.container{max-width:1100px;margin:0 auto;padding:90px 24px 80px;position:relative;z-index:1;}
+
+/* ── HERO ── */
+.hero{text-align:center;padding:40px 0 60px;animation:fadeUp 0.6s ease both;}
+.hero-label{font-size:11px;letter-spacing:0.22em;text-transform:uppercase;color:var(--vm);margin-bottom:12px;}
+.hero-title{font-family:var(--font-head);font-size:clamp(32px,6vw,60px);font-weight:800;color:#fff;letter-spacing:-0.02em;line-height:1.05;margin-bottom:14px;}
+.hero-title .vm{color:var(--vm);}
+.hero-title .uni{color:var(--uni);}
+.hero-sub{color:var(--muted);font-size:13px;max-width:520px;margin:0 auto 36px;}
+
+/* ── TRACK SWITCHER ── */
+.track-wrap{display:flex;gap:8px;justify-content:center;margin-bottom:48px;flex-wrap:wrap;}
+.track-btn{display:flex;align-items:center;gap:10px;padding:12px 22px;border-radius:10px;border:1px solid;font-family:var(--font-mono);font-size:12px;letter-spacing:0.06em;cursor:pointer;transition:all 0.2s;text-transform:uppercase;font-weight:600;}
+.track-vm{border-color:rgba(96,127,255,0.3);color:var(--vm);background:var(--vm3);}
+.track-vm.active,.track-vm:hover{background:rgba(96,127,255,0.25);border-color:var(--vm);box-shadow:0 0 20px rgba(96,127,255,0.2);}
+.track-uni{border-color:rgba(0,134,255,0.3);color:var(--uni);background:var(--uni3);}
+.track-uni.active,.track-uni:hover{background:rgba(0,134,255,0.25);border-color:var(--uni);box-shadow:0 0 20px rgba(0,134,255,0.2);}
+.track-speed{border-color:rgba(244,114,182,0.3);color:var(--pink);background:rgba(244,114,182,0.08);}
+.track-speed.active,.track-speed:hover{background:rgba(244,114,182,0.2);border-color:var(--pink);box-shadow:0 0 20px rgba(244,114,182,0.2);}
+.track-icon{font-size:18px;}
+
+/* ── GAME AREA ── */
+.game-area{display:none;animation:fadeUp 0.4s ease both;}
+.game-area.active{display:block;}
+
+/* ── QUIZ SHELL ── */
+.quiz-shell{background:var(--surface);border-radius:16px;overflow:hidden;margin-bottom:32px;}
+.quiz-topbar{padding:20px 28px;border-bottom:1px solid;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;}
+.vm-bar{border-color:rgba(96,127,255,0.15);}
+.uni-bar{border-color:rgba(0,134,255,0.15);}
+.cert-pill{font-size:11px;letter-spacing:0.14em;text-transform:uppercase;padding:5px 14px;border-radius:100px;border:1px solid;font-weight:600;}
+.pill-vm{color:var(--vm);border-color:rgba(96,127,255,0.35);background:var(--vm3);}
+.pill-uni{color:var(--uni);border-color:rgba(0,134,255,0.35);background:var(--uni3);}
+.score-row{display:flex;gap:20px;}
+.score-box{text-align:center;}
+.score-num{font-family:var(--font-head);font-size:22px;font-weight:800;line-height:1;}
+.score-lbl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;}
+.s-correct{color:var(--green);}
+.s-wrong{color:var(--red);}
+.s-streak{color:var(--yellow);}
+.s-total{color:var(--vm);}
+
+.quiz-body{padding:28px;}
+.q-progress-wrap{height:3px;background:var(--s3);border-radius:2px;margin-bottom:24px;overflow:hidden;}
+.q-progress-bar{height:100%;border-radius:2px;transition:width 0.4s ease;}
+.vm-prog{background:linear-gradient(90deg,var(--vm2),var(--vm));}
+.uni-prog{background:linear-gradient(90deg,var(--uni2),var(--uni));}
+.q-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+.q-cat{font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);}
+.q-num{font-size:10px;color:var(--muted);}
+.q-text{font-size:16px;color:var(--text);margin-bottom:22px;line-height:1.6;font-family:var(--font-mono);}
+.q-options{display:flex;flex-direction:column;gap:10px;margin-bottom:16px;}
+.q-opt{background:var(--s2);border:1px solid rgba(255,255,255,0.06);border-radius:9px;padding:13px 16px;cursor:pointer;transition:all 0.15s;display:flex;align-items:flex-start;gap:13px;font-size:13px;line-height:1.5;}
+.q-opt:hover:not(.locked){border-color:rgba(96,127,255,0.35);background:rgba(96,127,255,0.06);}
+.q-opt.uni:hover:not(.locked){border-color:rgba(0,134,255,0.35);background:rgba(0,134,255,0.06);}
+.q-opt.correct{border-color:var(--green);background:rgba(16,185,129,0.09);color:var(--green);}
+.q-opt.wrong{border-color:var(--red);background:rgba(239,68,68,0.09);color:var(--red);}
+.q-opt.locked{cursor:default;}
+.opt-badge{width:28px;height:28px;border-radius:50%;background:var(--s3);border:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;flex-shrink:0;margin-top:1px;}
+.q-explain{background:rgba(96,127,255,0.06);border:1px solid rgba(96,127,255,0.18);border-radius:8px;padding:14px 16px;font-size:12px;color:#94a3b8;display:none;margin-bottom:12px;line-height:1.75;}
+.q-explain.uni-exp{background:rgba(0,134,255,0.06);border-color:rgba(0,134,255,0.18);}
+.q-explain.show{display:block;}
+.q-explain strong{color:var(--vm);}
+.q-explain.uni-exp strong{color:var(--uni);}
+
+.quiz-footer{padding:18px 28px;border-top:1px solid rgba(255,255,255,0.04);display:flex;gap:10px;flex-wrap:wrap;}
+.btn{padding:10px 22px;border-radius:7px;font-family:var(--font-mono);font-size:11px;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;border:none;transition:all 0.2s;font-weight:600;}
+.btn-vm{background:var(--vm);color:#000;}
+.btn-vm:hover{background:#7b96ff;}
+.btn-uni{background:var(--uni);color:#fff;}
+.btn-uni:hover{background:#3399ff;}
+.btn-pink{background:var(--pink);color:#000;}
+.btn-pink:hover{background:#f9a8d4;}
+.btn-ghost{background:transparent;border:1px solid rgba(255,255,255,0.1);color:var(--text);}
+.btn-ghost:hover{border-color:var(--vm);color:var(--vm);}
+.btn:disabled{opacity:0.3;cursor:not-allowed;}
+
+/* ── CHEAT SHEETS ── */
+.cheatsheet-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;margin-bottom:40px;}
+.cs-card{background:var(--surface);border:1px solid rgba(255,255,255,0.06);border-radius:12px;padding:22px;}
+.cs-card.vm-card{border-left:3px solid var(--vm);}
+.cs-card.uni-card{border-left:3px solid var(--uni);}
+.cs-head{font-family:var(--font-head);font-size:14px;font-weight:700;color:#fff;margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.cs-head span{color:var(--vm);}
+.cs-head span.uni{color:var(--uni);}
+.cs-row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid rgba(255,255,255,0.04);font-size:12px;gap:12px;}
+.cs-row:last-child{border-bottom:none;}
+.cs-key{color:var(--muted);flex-shrink:0;}
+.cs-val{color:var(--text);text-align:right;}
+.cs-val.hl{color:var(--vm);}
+.cs-val.uni-hl{color:var(--uni);}
+
+/* ── SIMULATOR ── */
+.sim-shell{background:var(--surface);border-radius:16px;overflow:hidden;margin-bottom:32px;}
+.sim-header{padding:16px 24px;border-bottom:1px solid rgba(96,127,255,0.12);display:flex;align-items:center;gap:12px;}
+.sim-dots{display:flex;gap:6px;}
+.sim-dot{width:11px;height:11px;border-radius:50%;}
+.sim-title{font-size:12px;color:var(--muted);letter-spacing:0.06em;margin-left:8px;}
+.sim-body{padding:0;}
+.sim-tabs{display:flex;border-bottom:1px solid rgba(255,255,255,0.06);}
+.sim-tab{padding:12px 20px;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;transition:all 0.2s;}
+.sim-tab.active{color:var(--vm);border-bottom-color:var(--vm);}
+.sim-tab.uni-tab.active{color:var(--uni);border-bottom-color:var(--uni);}
+.sim-content{display:none;padding:24px;}
+.sim-content.active{display:block;}
+.cmd-line{display:flex;gap:10px;margin-bottom:12px;align-items:flex-start;}
+.cmd-prompt{color:var(--vm);flex-shrink:0;font-size:13px;margin-top:1px;}
+.cmd-prompt.uni{color:var(--uni);}
+.cmd-input{flex:1;background:var(--s2);border:1px solid rgba(96,127,255,0.2);border-radius:6px;padding:9px 14px;color:var(--text);font-family:var(--font-mono);font-size:12px;outline:none;transition:border-color 0.2s;}
+.cmd-input:focus{border-color:var(--vm);}
+.cmd-input.uni-input:focus{border-color:var(--uni);}
+.cmd-run{padding:9px 16px;background:var(--vm3);border:1px solid rgba(96,127,255,0.3);border-radius:6px;color:var(--vm);font-family:var(--font-mono);font-size:11px;cursor:pointer;letter-spacing:0.06em;transition:all 0.2s;flex-shrink:0;}
+.cmd-run:hover{background:rgba(96,127,255,0.25);}
+.cmd-run.uni-run{background:var(--uni3);border-color:rgba(0,134,255,0.3);color:var(--uni);}
+.cmd-run.uni-run:hover{background:rgba(0,134,255,0.25);}
+.terminal-out{background:#020508;border:1px solid rgba(96,127,255,0.15);border-radius:8px;padding:16px 18px;font-size:12px;min-height:80px;color:#94a3b8;line-height:1.8;white-space:pre-wrap;font-family:var(--font-mono);}
+.terminal-out .t-green{color:var(--green);}
+.terminal-out .t-blue{color:var(--vm);}
+.terminal-out .t-uni{color:var(--uni);}
+.terminal-out .t-yellow{color:var(--yellow);}
+.terminal-out .t-red{color:var(--red);}
+.terminal-out .t-dim{color:#475569;}
+.cmd-hints{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+.hint-chip{background:var(--s2);border:1px solid rgba(255,255,255,0.06);border-radius:6px;padding:4px 10px;font-size:11px;color:var(--muted);cursor:pointer;transition:all 0.15s;}
+.hint-chip:hover{border-color:rgba(96,127,255,0.3);color:var(--vm);}
+.hint-chip.uni-chip:hover{border-color:rgba(0,134,255,0.3);color:var(--uni);}
+
+/* ── SCENARIO CARDS ── */
+.scenario-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-bottom:32px;}
+.scenario-card{background:var(--surface);border:1px solid rgba(255,255,255,0.06);border-radius:12px;padding:22px;cursor:pointer;transition:all 0.2s;position:relative;}
+.scenario-card:hover{transform:translateY(-3px);}
+.sc-vm{border-left:3px solid var(--vm);}
+.sc-uni{border-left:3px solid var(--uni);}
+.sc-vm:hover{border-color:var(--vm);box-shadow:0 8px 30px rgba(96,127,255,0.15);}
+.sc-uni:hover{border-color:var(--uni);box-shadow:0 8px 30px rgba(0,134,255,0.15);}
+.sc-diff{position:absolute;top:14px;right:14px;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;padding:3px 10px;border-radius:100px;border:1px solid;}
+.diff-easy{color:var(--green);border-color:rgba(16,185,129,0.3);background:rgba(16,185,129,0.08);}
+.diff-med{color:var(--yellow);border-color:rgba(245,158,11,0.3);background:rgba(245,158,11,0.08);}
+.diff-hard{color:var(--red);border-color:rgba(239,68,68,0.3);background:rgba(239,68,68,0.08);}
+.sc-icon{font-size:28px;margin-bottom:10px;}
+.sc-title{font-family:var(--font-head);font-size:15px;font-weight:700;color:#fff;margin-bottom:6px;}
+.sc-desc{font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:14px;}
+.sc-tags{display:flex;flex-wrap:wrap;gap:6px;}
+.sc-tag{font-size:10px;padding:2px 8px;border-radius:4px;border:1px solid;}
+.vm-tag{color:var(--vm);border-color:rgba(96,127,255,0.25);background:var(--vm3);}
+.uni-tag{color:var(--uni);border-color:rgba(0,134,255,0.25);background:var(--uni3);}
+
+/* Scenario modal */
+.sc-modal-overlay{position:fixed;inset:0;z-index:200;background:rgba(5,8,16,0.9);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:24px;opacity:0;pointer-events:none;transition:opacity 0.3s;}
+.sc-modal-overlay.open{opacity:1;pointer-events:all;}
+.sc-modal{background:var(--s2);border:1px solid rgba(96,127,255,0.25);border-radius:18px;width:100%;max-width:680px;max-height:88vh;overflow-y:auto;transform:translateY(20px);transition:transform 0.3s;}
+.sc-modal-overlay.open .sc-modal{transform:translateY(0);}
+.sc-modal.uni-modal{border-color:rgba(0,134,255,0.25);}
+.sc-modal-header{padding:28px 32px 0;}
+.sc-modal-badge{font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:var(--vm);margin-bottom:10px;}
+.sc-modal-badge.uni-badge{color:var(--uni);}
+.sc-modal-title{font-family:var(--font-head);font-size:24px;font-weight:800;color:#fff;margin-bottom:20px;line-height:1.2;}
+.sc-modal-body{padding:0 32px 32px;}
+.step-block{margin-bottom:22px;}
+.step-num-line{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.step-circle{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;}
+.vm-circle{background:var(--vm3);border:2px solid var(--vm);color:var(--vm);}
+.uni-circle{background:var(--uni3);border:2px solid var(--uni);color:var(--uni);}
+.step-title-text{font-family:var(--font-head);font-size:14px;font-weight:700;color:#fff;}
+.step-body-text{font-size:13px;color:#94a3b8;line-height:1.75;margin-bottom:10px;}
+.sc-code{background:#030608;border:1px solid rgba(96,127,255,0.15);border-radius:7px;padding:14px 16px;font-size:11px;line-height:1.8;overflow-x:auto;color:#94a3b8;}
+.sc-code.uni-code{border-color:rgba(0,134,255,0.15);}
+.sc-code .c-cmd{color:var(--vm);}
+.sc-code .c-uni{color:var(--uni);}
+.sc-code .c-str{color:var(--green);}
+.sc-code .c-dim{color:#475569;}
+.sc-modal-close{display:block;width:100%;padding:14px;background:var(--vm3);border:1px solid rgba(96,127,255,0.3);border-radius:0 0 18px 18px;color:var(--vm);font-family:var(--font-mono);font-size:11px;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;transition:background 0.2s;font-weight:600;}
+.sc-modal-close:hover{background:rgba(96,127,255,0.25);}
+.sc-modal-close.uni-close{background:var(--uni3);border-color:rgba(0,134,255,0.3);color:var(--uni);}
+
+/* ── SPEED ROUND ── */
+.speed-wrap{background:var(--surface);border:1px solid rgba(244,114,182,0.2);border-radius:16px;overflow:hidden;}
+.speed-topbar{padding:18px 28px;border-bottom:1px solid rgba(244,114,182,0.12);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;}
+.speed-title-text{font-family:var(--font-head);font-size:17px;font-weight:800;color:#fff;}
+.timer-wrap{position:relative;width:64px;height:64px;flex-shrink:0;}
+.timer-wrap svg{transform:rotate(-90deg);}
+.timer-bg{fill:none;stroke:var(--s3);stroke-width:5;}
+.timer-ring{fill:none;stroke:var(--pink);stroke-width:5;stroke-dasharray:169;stroke-dashoffset:0;transition:stroke-dashoffset 1s linear,stroke 0.3s;}
+.timer-num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--font-head);font-size:20px;font-weight:800;color:var(--pink);}
+.speed-body{padding:28px;}
+.speed-stats{display:flex;gap:12px;margin-bottom:22px;}
+.speed-stat{flex:1;background:var(--s2);border:1px solid rgba(255,255,255,0.05);border-radius:8px;padding:12px;text-align:center;}
+.speed-stat-val{font-family:var(--font-head);font-size:26px;font-weight:800;}
+.speed-stat-lbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;}
+.speed-question{font-size:16px;color:var(--text);margin-bottom:18px;line-height:1.6;min-height:56px;}
+.speed-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.speed-opt{background:var(--s2);border:1px solid rgba(255,255,255,0.06);border-radius:8px;padding:14px;cursor:pointer;font-size:12px;text-align:center;line-height:1.4;transition:all 0.15s;}
+.speed-opt:hover:not(.locked){border-color:rgba(244,114,182,0.35);background:rgba(244,114,182,0.08);color:var(--pink);}
+.speed-opt.correct{background:rgba(16,185,129,0.12);border-color:var(--green);color:var(--green);}
+.speed-opt.wrong{background:rgba(239,68,68,0.1);border-color:var(--red);color:var(--red);}
+.speed-opt.locked{cursor:default;}
+.speed-track-badge{display:inline-block;font-size:10px;padding:3px 10px;border-radius:4px;border:1px solid;margin-bottom:12px;}
+.speed-footer{padding:16px 28px;border-top:1px solid rgba(244,114,182,0.1);}
+.speed-start-wrap{text-align:center;padding:40px 20px;}
+.speed-start-title{font-family:var(--font-head);font-size:32px;font-weight:800;color:var(--pink);margin-bottom:10px;}
+.speed-start-sub{color:var(--muted);font-size:13px;margin-bottom:28px;}
+.high-score-display{background:rgba(244,114,182,0.08);border:1px solid rgba(244,114,182,0.2);border-radius:8px;padding:12px 20px;display:inline-block;margin-bottom:20px;}
+.hs-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;}
+.hs-val{font-family:var(--font-head);font-size:28px;font-weight:800;color:var(--pink);}
+
+/* Section titles */
+.section-eyebrow{font-size:11px;letter-spacing:0.2em;text-transform:uppercase;margin-bottom:8px;display:flex;align-items:center;gap:10px;}
+.section-eyebrow::after{content:'';flex:1;height:1px;}
+.vm-eyebrow{color:var(--vm);}
+.vm-eyebrow::after{background:linear-gradient(90deg,rgba(96,127,255,0.3),transparent);}
+.uni-eyebrow{color:var(--uni);}
+.uni-eyebrow::after{background:linear-gradient(90deg,rgba(0,134,255,0.3),transparent);}
+.section-heading{font-family:var(--font-head);font-size:clamp(22px,3.5vw,32px);font-weight:800;color:#fff;margin-bottom:28px;letter-spacing:-0.01em;}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px);}to{opacity:1;transform:translateY(0);}}
+.fade-up{opacity:0;transform:translateY(22px);transition:opacity 0.6s ease,transform 0.6s ease;}
+.fade-up.visible{opacity:1;transform:translateY(0);}
+@media(max-width:640px){.speed-opts{grid-template-columns:1fr;}.cheatsheet-grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="inner">
+    <a href="index.html" class="nav-logo">YDY<span>.</span></a>
+    <div class="nav-links">
+      <a href="case-study-vmware.html" class="nav-link">VMware Case Study</a>
+      <a href="case-study-unifi.html" class="nav-link">Unifi Case Study</a>
+      <a href="cert-games.html" class="nav-link">All Cert Games</a>
+    </div>
+  </div>
+</nav>
+
+<div class="container">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-label">Interactive Learning Lab</div>
+    <h1 class="hero-title"><span class="vm">VMware vSphere</span><br>&amp; <span class="uni">Ubiquiti UniFi</span><br>Deployment Lab</h1>
+    <p class="hero-sub">Quiz yourself, run simulated CLI commands, and work through real deployment scenarios — all in your browser.</p>
+  </div>
+
+  <!-- TRACK SWITCHER -->
+  <div class="track-wrap">
+    <button class="track-btn track-vm active" onclick="switchTrack('vmware',this)">
+      <span class="track-icon">🖥️</span> VMware vSphere
+    </button>
+    <button class="track-btn track-uni" onclick="switchTrack('unifi',this)">
+      <span class="track-icon">🔷</span> Ubiquiti UniFi
+    </button>
+    <button class="track-btn track-speed" onclick="switchTrack('speed',this)">
+      <span class="track-icon">⚡</span> Speed Round
+    </button>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!-- VMWARE TRACK -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <div id="track-vmware" class="game-area active">
+
+    <!-- Quiz -->
+    <div class="section-eyebrow vm-eyebrow">Quiz Mode</div>
+    <div class="section-heading">VMware vSphere / ESXi Quiz</div>
+    <div class="quiz-shell">
+      <div class="quiz-topbar vm-bar">
+        <span class="cert-pill pill-vm">🖥️ VMware vSphere</span>
+        <div class="score-row">
+          <div class="score-box"><div class="score-num s-correct" id="vm-c">0</div><div class="score-lbl">Correct</div></div>
+          <div class="score-box"><div class="score-num s-wrong" id="vm-w">0</div><div class="score-lbl">Wrong</div></div>
+          <div class="score-box"><div class="score-num s-streak" id="vm-s">0</div><div class="score-lbl">Streak 🔥</div></div>
+        </div>
+      </div>
+      <div class="quiz-body" id="vm-body"><div style="color:var(--muted)">Press Start to begin the VMware quiz.</div></div>
+      <div class="quiz-footer">
+        <button class="btn btn-vm" id="vm-btn" onclick="quizNext('vmware')">Start Quiz →</button>
+        <button class="btn btn-ghost" onclick="quizReset('vmware')">Reset</button>
+      </div>
+    </div>
+
+    <!-- CLI Simulator -->
+    <div class="section-eyebrow vm-eyebrow" style="margin-top:40px;">CLI Simulator</div>
+    <div class="section-heading">ESXi / vSphere CLI Lab</div>
+    <div class="sim-shell fade-up">
+      <div class="sim-header">
+        <div class="sim-dots">
+          <div class="sim-dot" style="background:#ff5f57;"></div>
+          <div class="sim-dot" style="background:#febc2e;"></div>
+          <div class="sim-dot" style="background:#28c840;"></div>
+        </div>
+        <div class="sim-title">esxi-host01.company.local — DCUI Shell</div>
+      </div>
+      <div class="sim-tabs">
+        <div class="sim-tab active" onclick="simTab(this,'vm-esxi')">ESXi Shell</div>
+        <div class="sim-tab" onclick="simTab(this,'vm-vcenter')">vCenter CLI</div>
+        <div class="sim-tab" onclick="simTab(this,'vm-powercli')">PowerCLI</div>
+      </div>
+
+      <div id="vm-esxi" class="sim-content active">
+        <div class="cmd-line">
+          <span class="cmd-prompt">[root@esxi01]#</span>
+          <input class="cmd-input" id="vm-esxi-input" placeholder="Type a command or click a hint below..." onkeydown="if(event.key==='Enter')runSim('vm','esxi')"/>
+          <button class="cmd-run" onclick="runSim('vm','esxi')">Run ▶</button>
+        </div>
+        <div class="terminal-out" id="vm-esxi-out">Ready. Try: esxcli system version get</div>
+        <div class="cmd-hints">
+          <div class="hint-chip" onclick="fillCmd('vm-esxi-input','esxcli system version get')">esxcli system version get</div>
+          <div class="hint-chip" onclick="fillCmd('vm-esxi-input','esxcli network nic list')">network nic list</div>
+          <div class="hint-chip" onclick="fillCmd('vm-esxi-input','vim-cmd vmsvc/getallvms')">getallvms</div>
+          <div class="hint-chip" onclick="fillCmd('vm-esxi-input','esxcli storage vmfs list')">storage vmfs list</div>
+          <div class="hint-chip" onclick="fillCmd('vm-esxi-input','vim-cmd hostsvc/hostsummary')">hostsummary</div>
+          <div class="hint-chip" onclick="fillCmd('vm-esxi-input','esxcli vm process list')">vm process list</div>
+          <div class="hint-chip" onclick="fillCmd('vm-esxi-input','esxcli system maintenanceMode get')">maintenance mode</div>
+          <div class="hint-chip" onclick="fillCmd('vm-esxi-input','esxcli network vswitch standard list')">vswitch list</div>
+        </div>
+      </div>
+
+      <div id="vm-vcenter" class="sim-content">
+        <div class="cmd-line">
+          <span class="cmd-prompt">[vc]$</span>
+          <input class="cmd-input" id="vm-vcenter-input" placeholder="vCenter CLI command..." onkeydown="if(event.key==='Enter')runSim('vm','vcenter')"/>
+          <button class="cmd-run" onclick="runSim('vm','vcenter')">Run ▶</button>
+        </div>
+        <div class="terminal-out" id="vm-vcenter-out">vCenter Appliance Shell ready. Try: vmon-cli --status</div>
+        <div class="cmd-hints">
+          <div class="hint-chip" onclick="fillCmd('vm-vcenter-input','vmon-cli --status')">service status</div>
+          <div class="hint-chip" onclick="fillCmd('vm-vcenter-input','vmon-cli --restart vpxd')">restart vpxd</div>
+          <div class="hint-chip" onclick="fillCmd('vm-vcenter-input','df -h')">disk usage</div>
+          <div class="hint-chip" onclick="fillCmd('vm-vcenter-input','service-control --status --all')">all services</div>
+        </div>
+      </div>
+
+      <div id="vm-powercli" class="sim-content">
+        <div class="cmd-line">
+          <span class="cmd-prompt">PS&gt;</span>
+          <input class="cmd-input" id="vm-powercli-input" placeholder="PowerCLI command..." onkeydown="if(event.key==='Enter')runSim('vm','powercli')"/>
+          <button class="cmd-run" onclick="runSim('vm','powercli')">Run ▶</button>
+        </div>
+        <div class="terminal-out" id="vm-powercli-out">PowerCLI connected to vCenter. Try: Get-VM | Select Name,PowerState</div>
+        <div class="cmd-hints">
+          <div class="hint-chip" onclick="fillCmd('vm-powercli-input','Get-VM | Select Name,PowerState')">Get-VM</div>
+          <div class="hint-chip" onclick="fillCmd('vm-powercli-input','Get-VMHost | Select Name,ConnectionState,PowerState')">Get-VMHost</div>
+          <div class="hint-chip" onclick="fillCmd('vm-powercli-input','Get-Datastore | Select Name,FreeSpaceGB,CapacityGB')">Get-Datastore</div>
+          <div class="hint-chip" onclick="fillCmd('vm-powercli-input','Get-Cluster | Select Name,HAEnabled,DrsEnabled')">Get-Cluster</div>
+          <div class="hint-chip" onclick="fillCmd('vm-powercli-input','Get-VM | Where {$_.PowerState -eq \"PoweredOff\"}')">Powered Off VMs</div>
+          <div class="hint-chip" onclick="fillCmd('vm-powercli-input','New-VM -Name TestVM -VMHost esxi01 -Datastore DS1')">New-VM</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scenarios -->
+    <div class="section-eyebrow vm-eyebrow" style="margin-top:40px;">Deployment Scenarios</div>
+    <div class="section-heading">Click a Scenario to See the Full Playbook</div>
+    <div class="scenario-grid fade-up">
+      <div class="scenario-card sc-vm" onclick="openScenario('vm-newhost')">
+        <span class="sc-diff diff-easy">Easy</span>
+        <div class="sc-icon">🖥️</div>
+        <div class="sc-title">Add New ESXi Host to vCenter</div>
+        <div class="sc-desc">Deploy a fresh ESXi host and add it to an existing vCenter cluster — from ISO install to HA enrollment.</div>
+        <div class="sc-tags"><span class="sc-tag vm-tag">ESXi Install</span><span class="sc-tag vm-tag">vCenter</span><span class="sc-tag vm-tag">HA Cluster</span></div>
+      </div>
+      <div class="scenario-card sc-vm" onclick="openScenario('vm-vmotion')">
+        <span class="sc-diff diff-med">Medium</span>
+        <div class="sc-icon">🔄</div>
+        <div class="sc-title">Live vMotion — Zero Downtime VM Migration</div>
+        <div class="sc-desc">Migrate a running VM between ESXi hosts without downtime using vMotion — prerequisites, validation, and execution.</div>
+        <div class="sc-tags"><span class="sc-tag vm-tag">vMotion</span><span class="sc-tag vm-tag">Shared Storage</span><span class="sc-tag vm-tag">VMkernel</span></div>
+      </div>
+      <div class="scenario-card sc-vm" onclick="openScenario('vm-snapshot')">
+        <span class="sc-diff diff-easy">Easy</span>
+        <div class="sc-icon">📸</div>
+        <div class="sc-title">Snapshot Strategy & Cleanup</div>
+        <div class="sc-desc">Create, manage, and delete VM snapshots safely — why stale snapshots destroy performance and how to find them.</div>
+        <div class="sc-tags"><span class="sc-tag vm-tag">Snapshots</span><span class="sc-tag vm-tag">Performance</span><span class="sc-tag vm-tag">Storage</span></div>
+      </div>
+      <div class="scenario-card sc-vm" onclick="openScenario('vm-drs')">
+        <span class="sc-diff diff-hard">Hard</span>
+        <div class="sc-icon">⚖️</div>
+        <div class="sc-title">DRS Cluster Tuning & HA Failover</div>
+        <div class="sc-desc">Configure DRS load balancing, set VM-host affinity rules, and test HA failover behavior in a multi-host cluster.</div>
+        <div class="sc-tags"><span class="sc-tag vm-tag">DRS</span><span class="sc-tag vm-tag">vSphere HA</span><span class="sc-tag vm-tag">Affinity Rules</span></div>
+      </div>
+    </div>
+
+    <!-- Cheat Sheet -->
+    <div class="section-eyebrow vm-eyebrow" style="margin-top:40px;">Quick Reference</div>
+    <div class="section-heading">VMware vSphere Cheat Sheet</div>
+    <div class="cheatsheet-grid fade-up">
+      <div class="cs-card vm-card">
+        <div class="cs-head">🖥️ <span>ESXi Architecture</span></div>
+        <div class="cs-row"><span class="cs-key">Hypervisor Type</span><span class="cs-val hl">Type 1 — Bare Metal</span></div>
+        <div class="cs-row"><span class="cs-key">Management Port</span><span class="cs-val hl">443 (HTTPS)</span></div>
+        <div class="cs-row"><span class="cs-key">DCUI</span><span class="cs-val">Direct Console UI — F2 to configure</span></div>
+        <div class="cs-row"><span class="cs-key">SSH default</span><span class="cs-val">Disabled — enable via DCUI or Host Client</span></div>
+        <div class="cs-row"><span class="cs-key">Default datastore</span><span class="cs-val">VMFS on local disk</span></div>
+        <div class="cs-row"><span class="cs-key">VMkernel port</span><span class="cs-val">Management, vMotion, iSCSI, FT</span></div>
+      </div>
+      <div class="cs-card vm-card">
+        <div class="cs-head">⚡ <span>vSphere Features</span></div>
+        <div class="cs-row"><span class="cs-key">vMotion</span><span class="cs-val hl">Live VM migration — no downtime</span></div>
+        <div class="cs-row"><span class="cs-key">Storage vMotion</span><span class="cs-val hl">Migrate VM disks while running</span></div>
+        <div class="cs-row"><span class="cs-key">HA</span><span class="cs-val">Restart VMs on host failure</span></div>
+        <div class="cs-row"><span class="cs-key">DRS</span><span class="cs-val">Auto load balance across cluster</span></div>
+        <div class="cs-row"><span class="cs-key">FT (Fault Tolerance)</span><span class="cs-val">Zero-downtime via shadow VM</span></div>
+        <div class="cs-row"><span class="cs-key">vSAN</span><span class="cs-val">Hyper-converged storage across hosts</span></div>
+      </div>
+      <div class="cs-card vm-card">
+        <div class="cs-head">💾 <span>Storage Types</span></div>
+        <div class="cs-row"><span class="cs-key">VMFS</span><span class="cs-val hl">VMware File System — block storage</span></div>
+        <div class="cs-row"><span class="cs-key">NFS</span><span class="cs-val">Network file share (NAS)</span></div>
+        <div class="cs-row"><span class="cs-key">iSCSI</span><span class="cs-val">Block storage over IP network</span></div>
+        <div class="cs-row"><span class="cs-key">vSAN</span><span class="cs-val">Software-defined, host-local disks pooled</span></div>
+        <div class="cs-row"><span class="cs-key">RDM</span><span class="cs-val">Raw Device Mapping — direct LUN access</span></div>
+        <div class="cs-row"><span class="cs-key">Thin vs Thick</span><span class="cs-val">Eager/Lazy Zeroed Thick for performance</span></div>
+      </div>
+      <div class="cs-card vm-card">
+        <div class="cs-head">🌐 <span>Networking</span></div>
+        <div class="cs-row"><span class="cs-key">vSwitch (vSS)</span><span class="cs-val hl">Standard switch — per-host config</span></div>
+        <div class="cs-row"><span class="cs-key">vDS</span><span class="cs-val hl">Distributed switch — centralized mgmt</span></div>
+        <div class="cs-row"><span class="cs-key">Port Groups</span><span class="cs-val">VLAN-tagged VM network segments</span></div>
+        <div class="cs-row"><span class="cs-key">VMkernel Adapter</span><span class="cs-val">vMotion, mgmt, iSCSI, FT traffic</span></div>
+        <div class="cs-row"><span class="cs-key">NIC Teaming</span><span class="cs-val">Active/Passive or load-balanced uplinks</span></div>
+        <div class="cs-row"><span class="cs-key">Promiscuous Mode</span><span class="cs-val">Required for nested ESXi / monitoring</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!-- UNIFI TRACK -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <div id="track-unifi" class="game-area">
+
+    <div class="section-eyebrow uni-eyebrow">Quiz Mode</div>
+    <div class="section-heading">Ubiquiti UniFi Quiz</div>
+    <div class="quiz-shell" style="border:1px solid rgba(0,134,255,0.15);">
+      <div class="quiz-topbar uni-bar" style="border-color:rgba(0,134,255,0.12);">
+        <span class="cert-pill pill-uni">🔷 Ubiquiti UniFi</span>
+        <div class="score-row">
+          <div class="score-box"><div class="score-num s-correct" id="unifi-c">0</div><div class="score-lbl">Correct</div></div>
+          <div class="score-box"><div class="score-num s-wrong" id="unifi-w">0</div><div class="score-lbl">Wrong</div></div>
+          <div class="score-box"><div class="score-num s-streak" id="unifi-s">0</div><div class="score-lbl">Streak 🔥</div></div>
+        </div>
+      </div>
+      <div class="quiz-body" id="unifi-body"><div style="color:var(--muted)">Press Start to begin the UniFi quiz.</div></div>
+      <div class="quiz-footer" style="border-color:rgba(0,134,255,0.08);">
+        <button class="btn btn-uni" id="unifi-btn" onclick="quizNext('unifi')">Start Quiz →</button>
+        <button class="btn btn-ghost" onclick="quizReset('unifi')">Reset</button>
+      </div>
+    </div>
+
+    <!-- UniFi CLI Sim -->
+    <div class="section-eyebrow uni-eyebrow" style="margin-top:40px;">CLI Simulator</div>
+    <div class="section-heading">UniFi Controller & Device CLI Lab</div>
+    <div class="sim-shell fade-up" style="border:1px solid rgba(0,134,255,0.15);">
+      <div class="sim-header" style="border-color:rgba(0,134,255,0.12);">
+        <div class="sim-dots">
+          <div class="sim-dot" style="background:#ff5f57;"></div>
+          <div class="sim-dot" style="background:#febc2e;"></div>
+          <div class="sim-dot" style="background:#28c840;"></div>
+        </div>
+        <div class="sim-title">unifi-controller.company.local — SSH</div>
+      </div>
+      <div class="sim-tabs">
+        <div class="sim-tab active uni-tab" onclick="simTab(this,'uni-device')">Device SSH</div>
+        <div class="sim-tab uni-tab" onclick="simTab(this,'uni-controller')">Controller CLI</div>
+        <div class="sim-tab uni-tab" onclick="simTab(this,'uni-mongo')">MongoDB</div>
+      </div>
+
+      <div id="uni-device" class="sim-content active">
+        <div class="cmd-line">
+          <span class="cmd-prompt uni">BZ.v6.5.55#</span>
+          <input class="cmd-input uni-input" id="uni-device-input" placeholder="UniFi AP/Switch SSH command..." onkeydown="if(event.key==='Enter')runSim('uni','device')"/>
+          <button class="cmd-run uni-run" onclick="runSim('uni','device')">Run ▶</button>
+        </div>
+        <div class="terminal-out" id="uni-device-out">UniFi AP SSH shell ready. Try: info</div>
+        <div class="cmd-hints">
+          <div class="hint-chip uni-chip" onclick="fillCmd('uni-device-input','info')">info</div>
+          <div class="hint-chip uni-chip" onclick="fillCmd('uni-device-input','set-inform http://192.168.1.1:8080/inform')">set-inform</div>
+          <div class="hint-chip uni-chip" onclick="fillCmd('uni-device-input','iwconfig')">iwconfig</div>
+          <div class="hint-chip uni-chip" onclick="fillCmd('uni-device-input','cat /proc/net/wireless')">wireless stats</div>
+          <div class="hint-chip uni-chip" onclick="fillCmd('uni-device-input','syswrapper.sh restore-default')">factory reset</div>
+          <div class="hint-chip uni-chip" onclick="fillCmd('uni-device-input','mca-dump | head -50')">mca-dump</div>
+          <div class="hint-chip uni-chip" onclick="fillCmd('uni-device-input','tail -f /var/log/messages')">live logs</div>
+        </div>
+      </div>
+
+      <div id="uni-controller" class="sim-content">
+        <div class="cmd-line">
+          <span class="cmd-prompt uni">admin@unifi:~$</span>
+          <input class="cmd-input uni-input" id="uni-controller-input" placeholder="UniFi controller command..." onkeydown="if(event.key==='Enter')runSim('uni','controller')"/>
+          <button class="cmd-run uni-run" onclick="runSim('uni','controller')">Run ▶</button>
+        </div>
+        <div class="terminal-out" id="uni-controller-out">UniFi Network Application shell. Try: systemctl status unifi</div>
+        <div class="cmd-hints">
+          <div class="hint-chip uni-chip" onclick="fillCmd('uni-controller-input','systemctl status unifi')">service status</div>
+          <div class="hint-chip uni-chip" onclick="fillCmd('uni-controller-input','systemctl restart unifi')">restart</div>
+          <div class="hint-chip uni-chip" onclick="fillCmd('uni-controller-input','journalctl -u unifi -n 50')">logs</div>
+          <div class="hint-chip uni-chip" onclick="fillCmd('uni-controller-input','df -h /var/lib/unifi')">disk usage</div>
+        </div>
+      </div>
+
+      <div id="uni-mongo" class="sim-content">
+        <div class="cmd-line">
+          <span class="cmd-prompt uni">&gt;</span>
+          <input class="cmd-input uni-input" id="uni-mongo-input" placeholder="MongoDB / UniFi DB query..." onkeydown="if(event.key==='Enter')runSim('uni','mongo')"/>
+          <button class="cmd-run uni-run" onclick="runSim('uni','mongo')">Run ▶</button>
+        </div>
+        <div class="terminal-out" id="uni-mongo-out">MongoDB ace (UniFi DB) connected. Try: db.getCollectionNames()</div>
+        <div class="cmd-hints">
+          <div class="hint-chip uni-chip" onclick="fillCmd('uni-mongo-input','db.getCollectionNames()')">collections</div>
+          <div class="hint-chip uni-chip" onclick="fillCmd('uni-mongo-input','db.device.find({},{name:1,mac:1,type:1}).limit(10)')">list devices</div>
+          <div class="hint-chip uni-chip" onclick="fillCmd('uni-mongo-input','db.user.find({},{name:1,email:1}).limit(5)')">list admins</div>
+          <div class="hint-chip uni-chip" onclick="fillCmd('uni-mongo-input','db.alarm.find({archived:false}).count()')">open alarms</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scenarios -->
+    <div class="section-eyebrow uni-eyebrow" style="margin-top:40px;">Deployment Scenarios</div>
+    <div class="section-heading">Click a Scenario to See the Full Playbook</div>
+    <div class="scenario-grid fade-up">
+      <div class="scenario-card sc-uni" onclick="openScenario('uni-adopt')">
+        <span class="sc-diff diff-easy">Easy</span>
+        <div class="sc-icon">📡</div>
+        <div class="sc-title">Adopt & Provision New APs</div>
+        <div class="sc-desc">From unboxing to fully adopted UniFi APs — inform URL, provisioning, SSID assignment, and VLAN tagging.</div>
+        <div class="sc-tags"><span class="sc-tag uni-tag">Adoption</span><span class="sc-tag uni-tag">set-inform</span><span class="sc-tag uni-tag">SSID</span></div>
+      </div>
+      <div class="scenario-card sc-uni" onclick="openScenario('uni-vlan')">
+        <span class="sc-diff diff-med">Medium</span>
+        <div class="sc-icon">🔀</div>
+        <div class="sc-title">Multi-VLAN Network with Guest Isolation</div>
+        <div class="sc-desc">Configure corporate, IoT, and guest VLANs — trunk ports, inter-VLAN routing rules, and guest portal setup.</div>
+        <div class="sc-tags"><span class="sc-tag uni-tag">VLANs</span><span class="sc-tag uni-tag">Guest Portal</span><span class="sc-tag uni-tag">Firewall Rules</span></div>
+      </div>
+      <div class="scenario-card sc-uni" onclick="openScenario('uni-roaming')">
+        <span class="sc-diff diff-med">Medium</span>
+        <div class="sc-icon">🚶</div>
+        <div class="sc-title">Fast Roaming & RF Optimization</div>
+        <div class="sc-desc">Enable 802.11r/k/v for seamless handoff, configure BSS transition, and tune AP power/channel for dense environments.</div>
+        <div class="sc-tags"><span class="sc-tag uni-tag">802.11r</span><span class="sc-tag uni-tag">Fast Roaming</span><span class="sc-tag uni-tag">RF Profiles</span></div>
+      </div>
+      <div class="scenario-card sc-uni" onclick="openScenario('uni-sdwan')">
+        <span class="sc-diff diff-hard">Hard</span>
+        <div class="sc-icon">🌐</div>
+        <div class="sc-title">UniFi Gateway — WAN Failover & Traffic Rules</div>
+        <div class="sc-desc">Configure dual-WAN failover on UDM-Pro, set up policy-based routing, and implement traffic shaping per network.</div>
+        <div class="sc-tags"><span class="sc-tag uni-tag">UDM-Pro</span><span class="sc-tag uni-tag">WAN Failover</span><span class="sc-tag uni-tag">Traffic Rules</span></div>
+      </div>
+    </div>
+
+    <!-- Cheat Sheet -->
+    <div class="section-eyebrow uni-eyebrow" style="margin-top:40px;">Quick Reference</div>
+    <div class="section-heading">UniFi Cheat Sheet</div>
+    <div class="cheatsheet-grid fade-up">
+      <div class="cs-card uni-card">
+        <div class="cs-head">📡 <span class="uni">UniFi AP Types</span></div>
+        <div class="cs-row"><span class="cs-key">U6 Lite</span><span class="cs-val uni-hl">Wi-Fi 6, 2x2, ceiling, small-med</span></div>
+        <div class="cs-row"><span class="cs-key">U6 Pro</span><span class="cs-val uni-hl">Wi-Fi 6, 4x4, high density</span></div>
+        <div class="cs-row"><span class="cs-key">U6 Mesh</span><span class="cs-val">Outdoor / mesh-capable</span></div>
+        <div class="cs-row"><span class="cs-key">UDM-Pro</span><span class="cs-val">All-in-one gateway + controller</span></div>
+        <div class="cs-row"><span class="cs-key">USW-Pro</span><span class="cs-val">Layer 3 PoE switch</span></div>
+        <div class="cs-row"><span class="cs-key">USG</span><span class="cs-val">Legacy gateway (pre-UDM)</span></div>
+      </div>
+      <div class="cs-card uni-card">
+        <div class="cs-head">🔑 <span class="uni">Adoption Methods</span></div>
+        <div class="cs-row"><span class="cs-key">Layer 2 (same subnet)</span><span class="cs-val uni-hl">Auto-discovered in controller</span></div>
+        <div class="cs-row"><span class="cs-key">set-inform URL</span><span class="cs-val uni-hl">SSH to device, point to controller</span></div>
+        <div class="cs-row"><span class="cs-key">DHCP Option 43</span><span class="cs-val">Auto-inform via DHCP</span></div>
+        <div class="cs-row"><span class="cs-key">UniFi Network App</span><span class="cs-val">Cloud console adoption</span></div>
+        <div class="cs-row"><span class="cs-key">Factory reset</span><span class="cs-val">Hold reset 10s → flashing white</span></div>
+        <div class="cs-row"><span class="cs-key">Default inform port</span><span class="cs-val">TCP 8080</span></div>
+      </div>
+      <div class="cs-card uni-card">
+        <div class="cs-head">🔀 <span class="uni">VLAN & Switching</span></div>
+        <div class="cs-row"><span class="cs-key">Network type</span><span class="cs-val uni-hl">Corporate / Guest / VLAN-only</span></div>
+        <div class="cs-row"><span class="cs-key">Trunk port</span><span class="cs-val">Tagged (All) on uplinks</span></div>
+        <div class="cs-row"><span class="cs-key">Access port</span><span class="cs-val">Untagged on client ports</span></div>
+        <div class="cs-row"><span class="cs-key">Guest isolation</span><span class="cs-val">Enabled per SSID — blocks LAN</span></div>
+        <div class="cs-row"><span class="cs-key">mDNS/IGMP</span><span class="cs-val">Enable for cross-VLAN discovery</span></div>
+        <div class="cs-row"><span class="cs-key">STP</span><span class="cs-val">RSTP — enabled by default</span></div>
+      </div>
+      <div class="cs-card uni-card">
+        <div class="cs-head">⚡ <span class="uni">RF & Wireless</span></div>
+        <div class="cs-row"><span class="cs-key">802.11r</span><span class="cs-val uni-hl">Fast BSS Transition (roaming)</span></div>
+        <div class="cs-row"><span class="cs-key">802.11k</span><span class="cs-val">Neighbor report — better handoff</span></div>
+        <div class="cs-row"><span class="cs-key">802.11v</span><span class="cs-val">BSS Transition Management</span></div>
+        <div class="cs-row"><span class="cs-key">Band steering</span><span class="cs-val">Push capable clients to 5GHz</span></div>
+        <div class="cs-row"><span class="cs-key">Min RSSI</span><span class="cs-val">Drop clients below threshold</span></div>
+        <div class="cs-row"><span class="cs-key">TX Power</span><span class="cs-val">Auto or manual — avoid overlap</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!-- SPEED ROUND -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <div id="track-speed" class="game-area">
+    <div class="speed-wrap">
+      <div class="speed-topbar">
+        <div>
+          <div class="speed-title-text">⚡ VMware + UniFi Speed Round</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:4px;">Both tracks combined — 30 seconds per question</div>
+        </div>
+        <div class="timer-wrap">
+          <svg width="64" height="64" viewBox="0 0 64 64">
+            <circle class="timer-bg" cx="32" cy="32" r="27"/>
+            <circle class="timer-ring" id="sp2-ring" cx="32" cy="32" r="27"/>
+          </svg>
+          <div class="timer-num" id="sp2-timer">30</div>
+        </div>
+      </div>
+      <div class="speed-body" id="sp2-body">
+        <div class="speed-start-wrap">
+          <div class="speed-start-title">⚡ Speed Round</div>
+          <p class="speed-start-sub">VMware vSphere + UniFi questions combined. 30 seconds each. Score multiplied by time remaining.</p>
+          <div class="high-score-display">
+            <div class="hs-label">Best Score</div>
+            <div class="hs-val" id="sp2-hs">0</div>
+          </div><br/>
+          <button class="btn btn-pink" style="font-size:14px;padding:14px 36px;" onclick="sp2Start()">Let's Go ⚡</button>
+        </div>
+      </div>
+      <div class="speed-footer">
+        <button class="btn btn-ghost" onclick="sp2Reset()">Reset</button>
+      </div>
+    </div>
+  </div>
+
+</div><!-- container -->
+
+<!-- SCENARIO MODAL -->
+<div class="sc-modal-overlay" id="sc-modal-overlay">
+  <div class="sc-modal" id="sc-modal-inner">
+    <!-- populated by JS -->
+    <button class="sc-modal-close" id="sc-modal-close" onclick="closeScenario()">Close ✕</button>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════
+// QUESTION BANKS
+// ═══════════════════════════════════════════════════
+const banks = {
+  vmware:[
+    {cat:"Architecture",q:"What type of hypervisor is VMware ESXi?",opts:["Type 2 — hosted","Type 1 — bare metal","Para-virtualization","Container runtime"],c:1,exp:"<strong>Type 1 bare-metal hypervisor.</strong> ESXi runs directly on hardware with no underlying OS — giving it lower overhead and better performance than hosted (Type 2) hypervisors like VMware Workstation."},
+    {cat:"vMotion",q:"What is the primary requirement for vMotion (live VM migration) between two ESXi hosts?",opts:["Same CPU family","Shared storage accessible to both hosts","Identical VM hardware version","Hosts must be in the same datacenter"],c:1,exp:"<strong>Shared storage.</strong> Both source and destination hosts need access to the same datastore where the VM's disks live. Plus: compatible CPU families, VMkernel ports enabled for vMotion, and sufficient network bandwidth."},
+    {cat:"High Availability",q:"What does vSphere HA do when an ESXi host fails?",opts:["Migrates VMs before failure","Restarts VMs on surviving hosts in the cluster","Creates VM snapshots","Alerts admin — no automatic action"],c:1,exp:"<strong>Restarts VMs on surviving hosts.</strong> vSphere HA monitors host heartbeats. On host failure it restarts affected VMs on other cluster members. This is NOT zero-downtime — VMs restart from last state."},
+    {cat:"DRS",q:"What does Distributed Resource Scheduler (DRS) do in Fully Automated mode?",opts:["Manually suggests VM migrations","Automatically migrates VMs to balance CPU/RAM load","Disables vMotion","Prevents VM power-on if resources are low"],c:1,exp:"<strong>Automatically vMotions VMs</strong> to balance cluster resource utilization. Fully Automated = no human approval needed. Partially Automated = suggests migrations. Manual = only recommendations shown."},
+    {cat:"Storage",q:"What is the difference between Thin and Eager-Zeroed Thick provisioned VMDKs?",opts:["Thin grows on-demand; EZT pre-allocates and zeros all space at creation","EZT grows on-demand; Thin pre-allocates","No performance difference","Thin is only supported on vSAN"],c:0,exp:"<strong>Thin</strong> grows dynamically as data is written — saves space but risks datastore over-commitment. <strong>Eager-Zeroed Thick</strong> pre-allocates AND zeros all space at creation — best performance, required for vSphere FT."},
+    {cat:"Networking",q:"What is the difference between a vSphere Standard Switch (vSS) and Distributed Switch (vDS)?",opts:["vSS is faster; vDS adds VLAN support","vDS is configured centrally in vCenter and spans multiple hosts; vSS is per-host","vSS supports more VLANs","vDS requires Enterprise Plus license — but has no functional difference"],c:1,exp:"<strong>vDS is centrally managed from vCenter</strong> and spans multiple hosts — port group configs replicate automatically. vSS must be configured identically on each host manually. vDS requires vSphere Enterprise Plus."},
+    {cat:"Snapshots",q:"What is the risk of keeping VM snapshots for extended periods?",opts:["VMs can't vMotion with snapshots","Delta disk files grow unbounded, degrading performance and filling the datastore","Snapshots encrypt the VM","Licensing violation"],c:1,exp:"<strong>Delta disks grow continuously</strong> as changes accumulate. A 3-month-old snapshot delta can be as large as the original VMDK. This degrades VM performance (I/O redirection overhead) and risks filling the datastore. Best practice: max 72 hours, then commit or delete."},
+    {cat:"Fault Tolerance",q:"What is the difference between vSphere HA and vSphere Fault Tolerance?",opts:["HA=zero downtime; FT=restart after failure","FT=zero downtime via continuous shadow VM; HA=restart after host failure","They are identical features","FT is for storage only"],c:1,exp:"<strong>FT maintains a live shadow VM</strong> on a separate host, synchronized in real-time — when the primary fails, the shadow instantly takes over with ZERO downtime. HA restarts VMs after failure — brief outage. FT has strict limits: 1 vCPU, 16GB RAM per VM."},
+    {cat:"vCenter",q:"What happens to VMs running on ESXi hosts if vCenter Server goes offline?",opts:["All VMs stop immediately","VMs continue running — only management capabilities are lost","HA triggers and restarts all VMs","DRS stops working and VMs are evicted"],c:1,exp:"<strong>VMs keep running unaffected.</strong> vCenter manages the infrastructure but doesn't control VM execution — ESXi handles that directly. Loss of vCenter means: no vMotion, no DRS, no HA reconfiguration, no provisioning — but live VMs continue."},
+    {cat:"ESXi",q:"What command in ESXi shell puts a host into maintenance mode, live-migrating all VMs first?",opts:["esxcli system shutdown","vim-cmd hostsvc/maintenance_mode_enter","esxcli system maintenanceMode set --enable true","vSphere Client only — no CLI equivalent"],c:2,exp:"<strong>esxcli system maintenanceMode set --enable true</strong> puts the host into maintenance mode. With DRS in Fully Automated mode, VMs vMotion off automatically. Without DRS, VMs must be manually migrated first."},
+    {cat:"Storage",q:"What is vSAN?",opts:["A SAN appliance from VMware","Software-defined storage that pools local disks from cluster hosts into a shared datastore","A backup solution","A network-attached storage protocol"],c:1,exp:"<strong>vSAN pools local SSDs/HDDs</strong> across ESXi hosts in a cluster to create a shared, distributed datastore — no external SAN/NAS required. Requires vSAN license and at least 3 hosts with local flash + capacity drives."},
+    {cat:"Networking",q:"Which ESXi port is required to be enabled on a VMkernel adapter for vMotion traffic?",opts:["Port 443","Port 902","VMkernel with vMotion service enabled","Any VMkernel port works automatically"],c:2,exp:"<strong>The VMkernel adapter must have the vMotion service explicitly enabled.</strong> You can have multiple VMkernel adapters — the one carrying vMotion traffic must have vMotion checked. This is separate from the management VMkernel."}
+  ],
+  unifi:[
+    {cat:"Adoption",q:"A new UniFi AP is on the same L2 subnet as the controller but won't appear in the Pending list. What is the most likely cause?",opts:["AP needs factory reset","AP is running firmware too old to discover","AP inform URL points to a different controller","AP is defective"],c:2,exp:"<strong>Wrong inform URL.</strong> If the AP was previously adopted by another controller, it remembers that inform URL. SSH to the AP and run: <code>set-inform http://[controller-ip]:8080/inform</code> to re-point it."},
+    {cat:"VLANs",q:"In UniFi, what network type should you choose to create an isolated IoT VLAN with no access to the corporate LAN?",opts:["Corporate","Guest","VLAN-only with firewall rules blocking cross-VLAN traffic","Bridge mode"],c:2,exp:"<strong>VLAN-only network + firewall rules.</strong> Create the network as 'VLAN Only', assign the VLAN ID, then add a LAN-in firewall rule: block traffic from IoT subnet to corporate subnet. The Guest network type only works for wireless."},
+    {cat:"Wireless",q:"What three 802.11 amendments work together to provide seamless client roaming in UniFi?",opts:["802.11a/b/g","802.11r, 802.11k, 802.11v","802.11ac Wave 2","802.11ax only"],c:1,exp:"<strong>802.11r</strong> = Fast BSS Transition (reduces re-auth time). <strong>802.11k</strong> = Neighbor reports (client knows nearby APs). <strong>802.11v</strong> = BSS Transition Management (controller can steer clients). Together they enable sub-100ms roaming handoff."},
+    {cat:"Adoption",q:"What is DHCP Option 43 used for in a UniFi deployment?",opts:["Assign static IPs to APs","Tell APs the controller's IP address automatically during DHCP","Configure VLAN tagging","Set DNS servers for wireless clients"],c:1,exp:"<strong>Option 43 sends the controller's inform URL to APs via DHCP.</strong> When an AP gets an IP address, the DHCP server includes Option 43 pointing to the controller — the AP auto-adopts without manual set-inform. Works across L3 boundaries."},
+    {cat:"Gateway",q:"What UniFi feature monitors WAN link health and automatically switches to a backup ISP?",opts:["Traffic Rules","WAN Failover / Load Balancing","Smart Queues","IDS/IPS"],c:1,exp:"<strong>WAN Failover</strong> on UDM/USG monitors primary WAN with ping-based health checks. When primary degrades or fails, traffic automatically switches to the secondary WAN. Can be configured as failover-only or active load balancing."},
+    {cat:"Wireless",q:"What does the 'Minimum RSSI' setting do on a UniFi SSID?",opts:["Boosts weak client signal","Forces APs to increase TX power","Disconnects clients that fall below the signal threshold, forcing them to roam to a closer AP","Limits AP to only serve clients within range"],c:2,exp:"<strong>Minimum RSSI kicks clients off the AP</strong> when their signal drops below the threshold (e.g., -75 dBm). This forces sticky clients to roam to a closer AP instead of holding onto a distant one with a weak signal — critical in multi-AP environments."},
+    {cat:"Controller",q:"UniFi Network Application is installed on a Linux server. What systemd command restarts the service?",opts:["service unifi-video restart","systemctl restart unifi","pm2 restart unifi","nginx -s reload"],c:1,exp:"<strong>systemctl restart unifi</strong> — the UniFi Network Application runs as a systemd service named 'unifi'. Use 'systemctl status unifi' to check state and 'journalctl -u unifi -n 100' to view recent logs."},
+    {cat:"Switching",q:"On a UniFi switch, what is the difference between 'Native' and 'Tagged' VLAN on a port profile?",opts:["They are identical","Native = untagged (access port for that VLAN); Tagged = trunk (carries multiple VLANs with 802.1Q tags)","Tagged blocks the VLAN","Native is for wireless only"],c:1,exp:"<strong>Native VLAN</strong> = the untagged VLAN on the port (what an access device on that port sees). <strong>Tagged</strong> = the port carries this VLAN with a 802.1Q tag — used for trunk ports to APs, switches, and router uplinks that need to handle multiple VLANs."},
+    {cat:"Wireless",q:"What UniFi feature automatically adjusts AP TX power and channel selection to minimize co-channel interference?",opts:["Band Steering","Auto RF / RRM","Airtime Fairness","WLAN Scheduler"],c:1,exp:"<strong>Auto RF (Radio Resource Management)</strong> monitors RF conditions and automatically adjusts channel assignments and TX power across all APs to minimize interference and optimize coverage. Can be triggered manually or set to run automatically."},
+    {cat:"Gateway",q:"Where in the UniFi controller do you configure firewall rules to block traffic between VLANs?",opts:["Settings > Routing","Settings > Firewall & Security > LAN-In rules","Settings > Networks > VLAN","Devices > Gateway > Firewall"],c:1,exp:"<strong>Settings > Security > Firewall > LAN-In</strong> — LAN-In rules control traffic entering the router from LAN-side interfaces. To block IoT from reaching corporate, create a LAN-In rule: block source=IoT subnet, destination=Corporate subnet. Order matters — more specific rules above broader ones."},
+    {cat:"Adoption",q:"What happens to a UniFi AP's configuration when you click 'Forget' on the device in the controller?",opts:["Config is saved and can be restored","AP is factory reset remotely and loses all configuration","AP keeps its config but is removed from controller","AP is permanently bricked"],c:1,exp:"<strong>The AP is remotely factory reset</strong> — it loses all configuration and reverts to default firmware state. It will re-enter adoption mode. Use 'Forget' when decommissioning or redeploying a device to a different site or controller."},
+    {cat:"Performance",q:"A user complains of slow Wi-Fi in one area. You notice their device is connected to an AP 3 rooms away at -82 dBm while a closer AP shows -55 dBm. What is the issue?",opts:["AP needs firmware update","Client is using 2.4GHz band","Sticky client — not roaming to closer AP; enable Minimum RSSI and 802.11v","Too many clients on the close AP"],c:2,exp:"<strong>Sticky client.</strong> The device is holding onto the distant AP despite a much closer one being available. Fix: enable Minimum RSSI (-72 to -75 dBm threshold) to force disconnection from weak signal, and enable 802.11v BSS Transition to steer the client proactively to the closer AP."}
+  ]
+};
+
+// ═══════════════════════════════════════════════════
+// QUIZ ENGINE
+// ═══════════════════════════════════════════════════
+const qs = {};
+['vmware','unifi'].forEach(k => { qs[k]={correct:0,wrong:0,streak:0,answered:false,order:[],idx:-1}; });
+
+function shuffle(arr){ const a=[...arr.keys()]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+
+function switchTrack(id,btn){
+  document.querySelectorAll('.game-area').forEach(g=>g.classList.remove('active'));
+  document.querySelectorAll('.track-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('track-'+id).classList.add('active');
+  btn.classList.add('active');
+}
+
+function quizNext(cert){
+  const s=qs[cert],bank=banks[cert],btn=document.getElementById(cert+'-btn'),body=document.getElementById(cert+'-body');
+  if(s.answered===false&&s.idx>=0)return;
+  if(s.order.length===0||s.idx>=s.order.length-1){s.order=shuffle(bank);s.idx=-1;}
+  s.idx++;s.answered=false;btn.disabled=true;
+  const q=bank[s.order[s.idx]];
+  const isUni=cert==='unifi';
+  const pct=((s.idx+1)/bank.length*100).toFixed(0);
+  const letters=['A','B','C','D'];
+  body.innerHTML=`
+    <div class="q-progress-wrap"><div class="q-progress-bar ${isUni?'uni-prog':'vm-prog'}" style="width:${pct}%"></div></div>
+    <div class="q-meta"><span class="q-cat">${q.cat}</span><span class="q-num">${s.idx+1} / ${bank.length}</span></div>
+    <div class="q-text">${q.q}</div>
+    <div class="q-options">
+      ${q.opts.map((o,i)=>`<div class="q-opt${isUni?' uni':''}" id="${cert}-o${i}" onclick="quizAns('${cert}',${i},${s.order[s.idx]})"><div class="opt-badge">${letters[i]}</div>${o}</div>`).join('')}
+    </div>
+    <div class="q-explain${isUni?' uni-exp':''}" id="${cert}-exp">${q.exp}</div>
+  `;
+}
+
+function quizAns(cert,chosen,qi){
+  const s=qs[cert];if(s.answered)return;s.answered=true;
+  const q=banks[cert][qi];
+  document.querySelectorAll(`#${cert}-body .q-opt`).forEach(o=>o.classList.add('locked'));
+  if(chosen===q.c){document.getElementById(`${cert}-o${chosen}`).classList.add('correct');s.correct++;s.streak++;}
+  else{document.getElementById(`${cert}-o${chosen}`).classList.add('wrong');document.getElementById(`${cert}-o${q.c}`).classList.add('correct');s.wrong++;s.streak=0;}
+  document.getElementById(`${cert}-exp`).classList.add('show');
+  document.getElementById(`${cert}-c`).textContent=s.correct;
+  document.getElementById(`${cert}-w`).textContent=s.wrong;
+  document.getElementById(`${cert}-s`).textContent=s.streak;
+  document.getElementById(`${cert}-btn`).disabled=false;
+  document.getElementById(`${cert}-btn`).textContent='Next Question →';
+}
+
+function quizReset(cert){
+  const s=qs[cert];s.correct=0;s.wrong=0;s.streak=0;s.answered=false;s.order=[];s.idx=-1;
+  ['c','w','s'].forEach(k=>document.getElementById(`${cert}-${k}`).textContent='0');
+  document.getElementById(`${cert}-body`).innerHTML=`<div style="color:var(--muted)">Press Start to begin.</div>`;
+  document.getElementById(`${cert}-btn`).textContent='Start Quiz →';
+  document.getElementById(`${cert}-btn`).disabled=false;
+}
+
+// ═══════════════════════════════════════════════════
+// CLI SIMULATOR
+// ═══════════════════════════════════════════════════
+const cliResponses = {
+  vm:{
+    esxi:{
+      'esxcli system version get':'<span class="t-blue">Product:</span> VMware ESXi\n<span class="t-blue">Version:</span> 8.0.2\n<span class="t-blue">Build:</span> Releasebuild-22380479\n<span class="t-blue">Update:</span> 2\n<span class="t-blue">Patch:</span> 0',
+      'esxcli network nic list':'<span class="t-dim">Name    PCI Device    Driver   Link Speed Duplex</span>\n<span class="t-green">vmnic0</span>  0000:02:00.0  ixgbe    Up   10000Mbps Full\n<span class="t-green">vmnic1</span>  0000:02:00.1  ixgbe    Up   10000Mbps Full',
+      'vim-cmd vmsvc/getallvms':'<span class="t-dim">Vmid  Name              File                  Guest OS       State</span>\n<span class="t-green">1</span>     DC01              [DS1] DC01/DC01.vmx    windows2022    running\n<span class="t-green">2</span>     WEB01             [DS1] WEB01/WEB01.vmx  ubuntu64Guest  running\n<span class="t-green">3</span>     SQL01             [DS2] SQL01/SQL01.vmx  windows2022    running',
+      'esxcli storage vmfs list':'<span class="t-blue">Volume Name:</span> DS-SSD-01\n<span class="t-blue">VMFS UUID:</span>  62a3f1e4-bc9d2f10-8e4a-ac1f6b4d7c3f\n<span class="t-blue">Capacity:</span>  4.00 TB\n<span class="t-blue">Free:</span>      1.87 TB\n<span class="t-blue">Version:</span>   6\n---\n<span class="t-blue">Volume Name:</span> DS-NFS-01\n<span class="t-blue">Type:</span>       NFS\n<span class="t-blue">Capacity:</span>  8.00 TB',
+      'vim-cmd hostsvc/hostsummary':'<span class="t-blue">hostname:</span>  esxi-host01.company.local\n<span class="t-blue">product:</span>   VMware ESXi 8.0.2\n<span class="t-blue">cpuUsage:</span>  2847 MHz / 32000 MHz\n<span class="t-blue">memUsage:</span>  51.2 GB / 128 GB\n<span class="t-blue">uptime:</span>    127 days 4 hours\n<span class="t-green">status:</span>    Connected',
+      'esxcli vm process list':'<span class="t-dim">DC01</span>\n   World ID: 102945\n   VMX Cartel ID: 102944\n   UUID: 50 26 d4 f1 ...\n   Display Name: DC01\n   Config File: /vmfs/volumes/DS-SSD-01/DC01/DC01.vmx\n<span class="t-dim">WEB01</span>\n   World ID: 103201\n   VMX Cartel ID: 103200',
+      'esxcli system maintenancemode get':'<span class="t-yellow">Maintenance Mode: Disabled</span>\n<span class="t-dim">Host is operational and accepting VMs</span>',
+      'esxcli network vswitch standard list':'<span class="t-blue">vSwitch0</span>\n  MTU: 1500\n  Uplinks: vmnic0, vmnic1\n  Port Groups: VM Network, Management Network\n  Ports: 128\n<span class="t-blue">vSwitch1</span>\n  MTU: 9000\n  Uplinks: vmnic2\n  Port Groups: vMotion, iSCSI\n  Ports: 64',
+    },
+    vcenter:{
+      'vmon-cli --status':'<span class="t-green">Running</span>  vmware-vpxd (VMware vCenter Server)\n<span class="t-green">Running</span>  vmware-vpostgres (VMware Postgres)\n<span class="t-green">Running</span>  vmware-sso (VMware Identity Management)\n<span class="t-green">Running</span>  vmware-rhttpproxy (Reverse HTTP Proxy)\n<span class="t-yellow">Stopped</span>  vmware-statsmonitor',
+      'vmon-cli --restart vpxd':'<span class="t-yellow">Stopping vmware-vpxd...</span>\n<span class="t-green">Successfully stopped vmware-vpxd</span>\n<span class="t-yellow">Starting vmware-vpxd...</span>\n<span class="t-green">Successfully started vmware-vpxd</span>',
+      'df -h':'<span class="t-dim">Filesystem     Size  Used Avail Use% Mounted on</span>\n/dev/sda3       25G  8.1G   16G  34% /\n/dev/sdb1      400G  127G  273G  32% /storage/db\n/dev/sdc1      500G  89G   411G  18% /storage/log',
+      'service-control --status --all':'<span class="t-green">Started:</span> vmware-vpxd vmware-sso vmware-vpostgres\n         vmware-rhttpproxy vmware-vsm\n<span class="t-yellow">Stopped:</span> vmware-statsmonitor vmware-perfcharts',
+    },
+    powercli:{
+      'get-vm | select name,powerstate':'<span class="t-dim">Name     PowerState</span>\n<span class="t-green">DC01</span>     PoweredOn\n<span class="t-green">WEB01</span>    PoweredOn\n<span class="t-green">SQL01</span>    PoweredOn\n<span class="t-yellow">TEST-VM</span>  PoweredOff\n<span class="t-yellow">OLD-SRV</span>  Suspended',
+      'get-vmhost | select name,connectionstate,powerstate':'<span class="t-dim">Name                      ConnectionState PowerState</span>\n<span class="t-green">esxi-host01.company.local</span>  Connected       PoweredOn\n<span class="t-green">esxi-host02.company.local</span>  Connected       PoweredOn\n<span class="t-green">esxi-host03.company.local</span>  Connected       PoweredOn',
+      'get-datastore | select name,freespacegb,capacitygb':'<span class="t-dim">Name         FreeSpaceGB  CapacityGB</span>\n<span class="t-green">DS-SSD-01</span>    1914         4096\n<span class="t-green">DS-SSD-02</span>    2200         4096\n<span class="t-green">DS-NFS-01</span>    4800         8192',
+      'get-cluster | select name,haenabled,drsenabled':'<span class="t-dim">Name            HAEnabled  DrsEnabled</span>\n<span class="t-green">Prod-Cluster</span>    True       True\n<span class="t-green">Dev-Cluster</span>     True       False',
+      'get-vm | where {$_.powerstate -eq "poweredoff"}':'<span class="t-dim">Name     PowerState  NumCPU  MemoryGB</span>\n<span class="t-yellow">TEST-VM</span>  PoweredOff  2       4\n<span class="t-yellow">OLD-SRV</span>  Suspended   4       8',
+    }
+  },
+  uni:{
+    device:{
+      'info':'<span class="t-uni">Model:      </span>U6-Pro\n<span class="t-uni">Version:    </span>6.5.55.14622\n<span class="t-uni">MAC:        </span>78:45:58:aa:bb:cc\n<span class="t-uni">IP:         </span>10.10.1.15\n<span class="t-uni">Status:     </span><span class="t-green">Connected</span>\n<span class="t-uni">Controller: </span>10.10.1.1:8080\n<span class="t-uni">Uptime:     </span>14 days 6 hours',
+      'set-inform http://192.168.1.1:8080/inform':'<span class="t-uni">Setting inform URL to:</span> http://192.168.1.1:8080/inform\n<span class="t-green">Connecting to controller...</span>\n<span class="t-yellow">Device will appear in Pending Adoption</span>',
+      'iwconfig':'<span class="t-dim">ath0:</span> IEEE 802.11  ESSID:"Corp-5G"\n      Mode:Master  Frequency:5.18 GHz  Access Point: 78:45:58:aa:bb:cc\n      Bit Rate=867 Mb/s   Tx-Power=23 dBm\n<span class="t-dim">ath1:</span> IEEE 802.11  ESSID:"Corp-2G"\n      Frequency:2.412 GHz  Tx-Power=20 dBm',
+      'cat /proc/net/wireless':'<span class="t-dim">Inter-| sta-|   Quality        |   Discarded packets</span>\n<span class="t-dim"> face | tus | link level noise |  nwid  crypt   frag</span>\n<span class="t-uni">ath0:</span> 0000   73.  -42.  -95.       0      0      0\n<span class="t-uni">ath1:</span> 0000   55.  -58.  -95.       0      0      0',
+      'syswrapper.sh restore-default':'<span class="t-red">WARNING: This will factory reset the device!</span>\n<span class="t-yellow">All configuration will be erased.</span>\n<span class="t-yellow">Rebooting to default state...</span>',
+      'mca-dump | head -50':'<span class="t-uni">{"hostname":"U6-Pro","version":"6.5.55","uptime":1231200,</span>\n<span class="t-uni">"radio_table":[{"name":"ath0","channel":100,"txpower":23,</span>\n<span class="t-uni">"num_sta":12,"satisfaction":94},{"name":"ath1","channel":6,</span>\n<span class="t-uni">"txpower":20,"num_sta":4,"satisfaction":87}]}</span>',
+      'tail -f /var/log/messages':'<span class="t-dim">May 22 09:14:01 U6-Pro kernel: ath0: STA 44:6d:57:xx deauth reason 3</span>\n<span class="t-green">May 22 09:14:03 U6-Pro kernel: ath0: STA 44:6d:57:xx assoc</span>\n<span class="t-dim">May 22 09:15:22 U6-Pro mcad: sta_assoc 6c:40:08:yy ath0 RSSI=-61</span>',
+    },
+    controller:{
+      'systemctl status unifi':'<span class="t-green">● unifi.service - UniFi Network Application</span>\n   Loaded: loaded (/lib/systemd/system/unifi.service)\n<span class="t-green">   Active: active (running) since Wed 2026-05-20 08:13:42 UTC; 2 days ago</span>\n  Process: Started UniFi Network Application 8.1.113\n Main PID: 1834 (java)',
+      'systemctl restart unifi':'<span class="t-yellow">Stopping UniFi Network Application...</span>\n<span class="t-green">Stopped.</span>\n<span class="t-yellow">Starting UniFi Network Application...</span>\n<span class="t-green">Started. PID: 2104</span>\n<span class="t-dim">(Allow 60-90s for full startup)</span>',
+      'journalctl -u unifi -n 50':'<span class="t-dim">May 22 09:00:01 unifi[2104]: INFO  [com.ubnt.ace.device] AP 78:45:58:aa connected</span>\n<span class="t-dim">May 22 09:00:15 unifi[2104]: INFO  Device U6-Pro provisioned successfully</span>\n<span class="t-green">May 22 09:01:22 unifi[2104]: INFO  AP adoption completed — 12 clients connected</span>',
+      'df -h /var/lib/unifi':'<span class="t-dim">Filesystem      Size  Used Avail Use% Mounted on</span>\n/dev/sda1       100G  23G   77G  23% /var/lib/unifi',
+    },
+    mongo:{
+      'db.getcollectionnames()':'[ "ace", "alarm", "broadcastgroup", "client", "device",\n  "event", "firewallrule", "network", "portforward",\n  "radiusprofile", "site", "user", "wlanconfig" ]',
+      'db.device.find({},{name:1,mac:1,type:1}).limit(10)':'{ "_id" : ObjectId("..."), "name" : "AP-Office-1",   "mac" : "78:45:58:aa:bb:cc", "type" : "uap" }\n{ "_id" : ObjectId("..."), "name" : "SW-Core",       "mac" : "f4:e2:c6:dd:ee:ff", "type" : "usw" }\n{ "_id" : ObjectId("..."), "name" : "UDM-Gateway",   "mac" : "70:a7:41:11:22:33", "type" : "udm" }',
+      'db.user.find({},{name:1,email:1}).limit(5)':'{ "name" : "Yao Dossou-Yovo", "email" : "dossouyovosam@gmail.com" }\n{ "name" : "Admin User",       "email" : "admin@company.com" }',
+      'db.alarm.find({archived:false}).count()':'3',
+    }
+  }
+};
+
+function simTab(btn,id){
+  const parent=btn.closest('.sim-shell');
+  parent.querySelectorAll('.sim-tab').forEach(t=>t.classList.remove('active'));
+  parent.querySelectorAll('.sim-content').forEach(c=>c.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(id).classList.add('active');
+}
+
+function fillCmd(inputId,cmd){
+  document.getElementById(inputId).value=cmd;
+  document.getElementById(inputId).focus();
+}
+
+function runSim(brand,tab){
+  const inputId=`${brand==='vm'?'vm':'uni'}-${tab}-input`;
+  const outId=`${brand==='vm'?'vm':'uni'}-${tab}-out`;
+  const cmd=document.getElementById(inputId).value.trim().toLowerCase();
+  const responses=brand==='vm'?cliResponses.vm[tab]:cliResponses.uni[tab];
+  const out=document.getElementById(outId);
+  if(!cmd){out.innerHTML='<span style="color:var(--red)">Please enter a command.</span>';return;}
+  const match=responses[cmd]||responses[Object.keys(responses).find(k=>cmd.includes(k.split(' ')[0].toLowerCase()))];
+  if(match){
+    out.innerHTML=match;
+  } else {
+    out.innerHTML=`<span style="color:var(--red)">Command not found: ${cmd}</span>\n<span style="color:var(--muted)">Try one of the hint commands below.</span>`;
+  }
+  document.getElementById(inputId).value='';
+}
+
+// ═══════════════════════════════════════════════════
+// SCENARIOS
+// ═══════════════════════════════════════════════════
+const scenarios = {
+  'vm-newhost':{
+    brand:'vm',title:'Add New ESXi Host to vCenter',
+    steps:[
+      {title:'Install ESXi from ISO',body:'Boot the server from VMware ESXi ISO. Accept EULA, select installation disk, set root password. After install, remove ISO and reboot. Press F2 at DCUI to configure: management IP, subnet, gateway, DNS, hostname.',
+       code:`<span class="c-dim"># DCUI initial network config</span>\nHostname:     esxi-host04.company.local\nIP Address:   10.10.0.14\nSubnet:       255.255.255.0\nGateway:      10.10.0.1\nDNS:          10.10.0.10`},
+      {title:'Add Host to vCenter via Client',body:'Open vSphere Client → right-click datacenter or cluster → Add Host. Enter the ESXi hostname/IP, root credentials. Accept the SSL thumbprint. vCenter will validate connectivity and resource compatibility.',
+       code:`<span class="c-dim"># PowerCLI alternative</span>\n<span class="c-cmd">Add-VMHost</span> -Name "esxi-host04.company.local" \\\n  -Location (Get-Cluster "Prod-Cluster") \\\n  -User root -Password "ESXiP@ss!" \\\n  -Force`},
+      {title:'Configure VMkernel Adapters',body:'Add dedicated VMkernel ports for: Management (already exists), vMotion (separate VLAN recommended), and Storage/iSCSI if applicable. Each needs its own IP in the correct subnet.',
+       code:`<span class="c-dim"># ESXi shell — add vMotion VMkernel</span>\n<span class="c-cmd">esxcli network ip interface add</span> -i vmk1 -p "vMotion"\n<span class="c-cmd">esxcli network ip interface ipv4 set</span> \\\n  -i vmk1 -I 10.20.0.14 -N 255.255.255.0 -t static\n<span class="c-cmd">esxcli vmotion</span> -i vmk1 enable`},
+      {title:'Add Host to HA/DRS Cluster',body:'If the target is a cluster with HA and DRS enabled, the host automatically joins. vCenter will reconfigure admission control if needed. Validate the host shows green in the cluster and that VMs can be migrated to it via vMotion test.',
+       code:`<span class="c-dim"># Verify host is cluster-ready in PowerCLI</span>\n<span class="c-cmd">Get-VMHost</span> "esxi-host04*" | Select Name, State, ConnectionState\n<span class="c-cmd">Test-VMotion</span> -VM (Get-VM "DC01") \\\n  -Destination (Get-VMHost "esxi-host04*")`},
+    ]
+  },
+  'vm-vmotion':{
+    brand:'vm',title:'Live vMotion — Zero Downtime VM Migration',
+    steps:[
+      {title:'Pre-flight Checks',body:'Before initiating vMotion, verify: both hosts can see the same datastore (shared storage), both have VMkernel adapters with vMotion enabled, CPU compatibility (EVC mode helps), and sufficient memory on destination.',
+       code:`<span class="c-dim"># Check vMotion compatibility</span>\n<span class="c-cmd">Test-VMotion</span> -VM (Get-VM "SQL01") \\\n  -Destination (Get-VMHost "esxi-host02*") \\\n  -Verbose\n<span class="c-dim"># Should return no errors</span>`},
+      {title:'Initiate vMotion via Client',body:'Right-click VM → Migrate → Change compute resource only (or both compute + storage for Storage vMotion). Select destination host. Choose migration priority (High = dedicated CPU) and click Finish. Monitor progress bar — VM keeps running throughout.',
+       code:`<span class="c-dim"># PowerCLI vMotion</span>\n<span class="c-cmd">Move-VM</span> -VM "SQL01" \\\n  -Destination (Get-VMHost "esxi-host02.company.local") \\\n  -VMotionPriority High`},
+      {title:'Validate Post-Migration',body:'After migration completes, verify: VM still running on destination host, guest OS responsive (ping/RDP), application health checks pass, no alerts in vCenter for the VM.',
+       code:`<span class="c-dim"># Confirm VM host after migration</span>\n<span class="c-cmd">Get-VM</span> "SQL01" | Select Name, VMHost, PowerState\n<span class="c-dim"># Name   VMHost                      PowerState</span>\n<span class="c-dim"># SQL01  esxi-host02.company.local   PoweredOn</span>`},
+    ]
+  },
+  'vm-snapshot':{
+    brand:'vm',title:'Snapshot Strategy & Cleanup',
+    steps:[
+      {title:'When to Use Snapshots',body:'Use snapshots ONLY as a short-term safety net — before patching, before a risky config change, before an application upgrade. Set a time limit (max 24-72 hours). NEVER use as backup. Snapshots are not backups.',
+       code:`<span class="c-dim"># Create snapshot before patching</span>\n<span class="c-cmd">New-Snapshot</span> -VM "WEB01" \\\n  -Name "Pre-Patch-2026-05-22" \\\n  -Description "Before May 2026 patches" \\\n  -Memory:$false -Quiesce:$true`},
+      {title:'Find Stale Snapshots Across All VMs',body:'Snapshots older than 72 hours are a risk. Run this PowerCLI query to find all snapshots with age, size, and description — export to CSV for review before deletion.',
+       code:`<span class="c-cmd">Get-VM</span> | <span class="c-cmd">Get-Snapshot</span> | Select \\\n  VM, Name, Description,\n  @{N="AgeDays";E={(New-TimeSpan -Start $_.Created).Days}},\n  @{N="SizeGB";E={[math]::Round($_.SizeGB,2)}} |\n  Where {$_.AgeDays -gt 3} |\n  <span class="c-cmd">Export-Csv</span> "stale-snapshots.csv" -NoTypeInformation`},
+      {title:'Remove Snapshots Safely',body:'NEVER delete all snapshots at once on a VM with stale deltas — consolidation runs as a single I/O storm. Delete one at a time, then let VMFS consolidate. Monitor datastore free space during deletion.',
+       code:`<span class="c-dim"># Remove specific snapshot</span>\n<span class="c-cmd">Get-VM</span> "WEB01" | <span class="c-cmd">Get-Snapshot</span> -Name "Pre-Patch-2026-05-22" |\n  <span class="c-cmd">Remove-Snapshot</span> -Confirm:$false\n\n<span class="c-dim"># Check consolidation needed flag</span>\n<span class="c-cmd">Get-VM</span> | Where {$_.Extensiondata.Runtime.ConsolidationNeeded}`},
+    ]
+  },
+  'vm-drs':{
+    brand:'vm',title:'DRS Cluster Tuning & HA Failover',
+    steps:[
+      {title:'Configure DRS Automation Level',body:'In vCenter → Cluster → Configure → vSphere DRS. Set Automation Level to "Fully Automated" for production. Set Migration Threshold (1=conservative, 5=aggressive — recommend 3). DRS will vMotion VMs when imbalance exceeds the threshold.',
+       code:`<span class="c-cmd">Set-Cluster</span> "Prod-Cluster" \\\n  -DrsAutomationLevel FullyAutomated \\\n  -Confirm:$false\n\n<span class="c-dim"># Check current DRS status</span>\n<span class="c-cmd">Get-Cluster</span> "Prod-Cluster" | Select Name, DrsEnabled, DrsAutomationLevel`},
+      {title:'Create VM-Host Affinity Rule',body:'Pin specific VMs to specific hosts using affinity rules — for licensing, latency, or compliance. Anti-affinity rules keep VMs apart (e.g., two SQL nodes never on same host).',
+       code:`<span class="c-dim"># Create anti-affinity rule (SQL HA pair)</span>\n<span class="c-cmd">New-DrsVMGroup</span> -Name "SQL-HA-Pair" -Cluster "Prod-Cluster" \\\n  -VM (Get-VM "SQL01","SQL02")\n\n<span class="c-dim"># Or via vSphere Client:</span>\n<span class="c-dim"># Cluster > Configure > VM/Host Rules > Add</span>\n<span class="c-dim"># Type: Separate Virtual Machines</span>`},
+      {title:'Test HA Failover',body:'To test HA: put a host in maintenance mode (DRS migrates VMs off) OR simulate failure by pulling a host\'s network cables (lab only). Watch vCenter Events — you should see VMs restart on surviving hosts within 30-120 seconds.',
+       code:`<span class="c-dim"># Monitor HA restart events in PowerCLI</span>\n<span class="c-cmd">Get-VIEvent</span> -MaxSamples 100 | \n  Where {$_.GetType().Name -like "*DasVmEvent*"} |\n  Select CreatedTime, FullFormattedMessage |\n  Sort CreatedTime -Descending`},
+    ]
+  },
+  'uni-adopt':{
+    brand:'uni',title:'Adopt & Provision New UniFi APs',
+    steps:[
+      {title:'Connect AP & Open Controller',body:'PoE-power the AP via UniFi switch or PoE injector. Wait 60-90 seconds for boot. Open UniFi Network Application. If AP is on the same L2 subnet as the controller, it should appear automatically under Devices → Pending.',
+       code:`<span class="c-dim"># If AP doesn't auto-discover — SSH to AP</span>\n<span class="c-uni">ssh ubnt@[AP-IP]</span>  <span class="c-dim"># default pass: ubnt</span>\n\n<span class="c-dim"># Point AP to controller</span>\n<span class="c-uni">set-inform http://10.10.1.1:8080/inform</span>\n\n<span class="c-dim"># AP will appear in Pending Adoption</span>`},
+      {title:'Adopt and Configure',body:'Click Adopt in the controller. AP will go through: Adopting → Provisioning → Connected (solid white LED). During provisioning, the controller pushes site configuration, SSIDs, and radio settings. Takes 2-5 minutes.',
+       code:`<span class="c-dim"># Verify adoption status via SSH</span>\n<span class="c-uni">info</span>\n<span class="c-dim"># Status: Connected means fully adopted</span>\n<span class="c-dim"># Status: Isolated means controller unreachable</span>\n<span class="c-dim"># Status: Pending means awaiting adoption click</span>`},
+      {title:'Assign SSIDs & VLAN Tags',body:'In UniFi Network → WiFi, ensure desired SSIDs are assigned to the correct network profiles. Each SSID maps to a network (VLAN). Corporate SSID → Corporate network (e.g., VLAN 10). Guest SSID → Guest network (VLAN 20). Verify tagged traffic reaches the AP via switch trunk port.',
+       code:`<span class="c-dim"># Verify VLAN tagging on switch port feeding AP</span>\n<span class="c-dim"># UniFi Switch Port Profile should show:</span>\n<span class="c-uni">Native Network:</span>  Management (VLAN 1)\n<span class="c-uni">Tagged Networks:</span> Corp (10), Guest (20), IoT (30)\n<span class="c-dim"># AP must be on a trunk port, not access port</span>`},
+    ]
+  },
+  'uni-vlan':{
+    brand:'uni',title:'Multi-VLAN Network with Guest Isolation',
+    steps:[
+      {title:'Create VLANs in UniFi',body:'Settings → Networks → Add New Network. Create three networks: Corporate (VLAN 10, DHCP enabled, gateway 10.10.10.1), IoT (VLAN 30, gateway 10.10.30.1), Guest (VLAN 20, gateway 10.10.20.1). Enable DHCP server on each.',
+       code:`<span class="c-dim">Network: Corporate</span>  VLAN 10  GW: 10.10.10.1/24\n<span class="c-dim">Network: Guest</span>      VLAN 20  GW: 10.10.20.1/24\n<span class="c-dim">Network: IoT</span>        VLAN 30  GW: 10.10.30.1/24\n\n<span class="c-dim"># Each network gets its own DHCP scope</span>\n<span class="c-dim"># Corp: 10.10.10.100-200</span>\n<span class="c-dim"># Guest: 10.10.20.100-200</span>\n<span class="c-dim"># IoT: 10.10.30.100-200</span>`},
+      {title:'Add LAN Firewall Rules for Isolation',body:'Settings → Security → Firewall → LAN In. Add rules to block cross-VLAN traffic. Key rules: block IoT → Corporate, block Guest → Corporate, block Guest → IoT. Allow Corporate → all (or restrict as needed). Always allow Established/Related first.',
+       code:`<span class="c-dim"># LAN-In Firewall Rules (order matters)</span>\n<span class="c-uni">Rule 1:</span> Accept  Established/Related  (all)→(all)\n<span class="c-uni">Rule 2:</span> Drop    IoT (10.10.30.0/24)  → Corp (10.10.10.0/24)\n<span class="c-uni">Rule 3:</span> Drop    Guest (10.10.20.0/24) → Corp (10.10.10.0/24)\n<span class="c-uni">Rule 4:</span> Drop    Guest               → IoT\n<span class="c-dim"># Implicit allow for same-subnet traffic</span>`},
+      {title:'Configure SSIDs & Guest Portal',body:'WiFi → Add WiFi Network. Corp SSID → Corporate network. Guest SSID → Guest network, enable Guest Portal (splash page), set bandwidth limits (e.g., 20Mbps down/10Mbps up per client), set client isolation ON so guests can\'t see each other.',
+       code:`<span class="c-dim"># Guest SSID settings</span>\n<span class="c-uni">SSID:</span>          Guest-WiFi\n<span class="c-uni">Network:</span>       Guest (VLAN 20)\n<span class="c-uni">Security:</span>      WPA2 Personal (or Open)\n<span class="c-uni">Guest Portal:</span>  Simple Password or Hotspot\n<span class="c-uni">Client Isolation:</span> Enabled\n<span class="c-uni">Download Limit:</span>  20 Mbps\n<span class="c-uni">Upload Limit:</span>    10 Mbps`},
+    ]
+  },
+  'uni-roaming':{
+    brand:'uni',title:'Fast Roaming & RF Optimization',
+    steps:[
+      {title:'Enable 802.11r/k/v on SSID',body:'WiFi → Edit SSID → Advanced. Enable Fast Roaming (802.11r), BSS Transition (802.11v), and Neighbor Report (802.11k). These work together to reduce handoff time from ~1000ms to under 50ms. Test with a VoIP call while walking.',
+       code:`<span class="c-dim"># UniFi WiFi Advanced Settings</span>\n<span class="c-uni">Fast BSS Transition (802.11r):</span>  Enabled\n<span class="c-uni">BSS Transition (802.11v):</span>       Enabled  \n<span class="c-uni">Neighbor Report (802.11k):</span>      Enabled\n<span class="c-uni">PMF:</span>                            Optional\n<span class="c-dim"># Note: 802.11r may break some legacy devices</span>\n<span class="c-dim"># Test before enabling org-wide</span>`},
+      {title:'Set Minimum RSSI',body:'WiFi → Edit SSID → Advanced → Minimum RSSI. Set to -75 dBm. This disconnects clients when their signal to the current AP drops below threshold, forcing them to re-associate with a closer AP. Without this, sticky clients degrade experience for all users.',
+       code:`<span class="c-uni">Minimum RSSI:</span>  -75 dBm\n<span class="c-dim"># Client signal below -75 dBm = kicked</span>\n<span class="c-dim"># Must re-associate to closer AP</span>\n\n<span class="c-dim"># Monitor client signal in Network App:</span>\n<span class="c-dim"># Clients → [client] → Signal</span>\n<span class="c-dim"># Ideal range: -45 to -70 dBm</span>`},
+      {title:'Configure RF Profiles per AP Group',body:'Settings → WiFi → RF Profiles. Customize TX power (High/Medium/Low or custom dBm), channel width (20MHz for dense, 40/80MHz for open spaces), and channel plan. For dense deployments: 20MHz on 5GHz, manual channel assignment, TX power Medium.',
+       code:`<span class="c-dim"># Dense office RF profile</span>\n<span class="c-uni">2.4 GHz Channel:</span>  1, 6, 11 (non-overlapping)\n<span class="c-uni">2.4 GHz Width:</span>    20 MHz\n<span class="c-uni">2.4 GHz TX Power:</span> Medium (17 dBm)\n<span class="c-uni">5 GHz Channels:</span>   36, 40, 44, 48, 100, 104...\n<span class="c-uni">5 GHz Width:</span>      40 MHz (80 if low density)\n<span class="c-uni">5 GHz TX Power:</span>   Medium (23 dBm)`},
+    ]
+  },
+  'uni-sdwan':{
+    brand:'uni',title:'UDM-Pro Dual-WAN Failover',
+    steps:[
+      {title:'Configure Dual WAN Uplinks',body:'Settings → Internet → Add WAN. Configure WAN1 (primary ISP) and WAN2 (backup ISP — LTE, cable, etc.) with correct IP settings. Set WAN2 as Failover Only or configure load balancing ratio. Assign failover priority: WAN1=1 (primary), WAN2=2.',
+       code:`<span class="c-dim"># WAN Configuration</span>\n<span class="c-uni">WAN1:</span>  ISP Fiber  — DHCP or Static  Priority: 1\n<span class="c-uni">WAN2:</span>  LTE Backup — DHCP           Priority: 2\n<span class="c-uni">Mode:</span>  Failover Only\n<span class="c-uni">Failback:</span> Automatic when WAN1 recovers\n\n<span class="c-dim"># Health check targets</span>\n<span class="c-uni">Ping targets:</span> 8.8.8.8, 1.1.1.1\n<span class="c-uni">Interval:</span>    10 seconds\n<span class="c-uni">Threshold:</span>   3 consecutive failures`},
+      {title:'Configure Traffic Rules for Policy Routing',body:'Settings → Traffic & Security → Traffic Rules. Route specific traffic over specific WAN (e.g., always route VoIP over WAN1 for QoS, route streaming over WAN2). Can also block categories like P2P, gaming, social media by time of day.',
+       code:`<span class="c-dim"># Traffic Rule examples</span>\n<span class="c-uni">Rule 1:</span> Route VoIP (DSCP EF) → Always WAN1\n<span class="c-uni">Rule 2:</span> Route Corp network → WAN1 preferred\n<span class="c-uni">Rule 3:</span> Route Guest network → WAN2 (LTE)\n<span class="c-uni">Rule 4:</span> Block P2P → All networks, 24/7`},
+      {title:'Enable Smart Queues (QoS)',body:'Settings → Internet → [WAN Interface] → Smart Queues. Enable and set upload/download speed to 95% of your actual ISP speed (leave headroom). Smart Queues uses FQ-CoDel algorithm to prioritize latency-sensitive traffic and prevent buffer bloat.',
+       code:`<span class="c-dim"># Smart Queues — set to 95% of ISP speed</span>\n<span class="c-dim"># If ISP = 1Gbps down / 500Mbps up:</span>\n<span class="c-uni">Download Queue:</span>  950 Mbps\n<span class="c-uni">Upload Queue:</span>    475 Mbps\n<span class="c-uni">Algorithm:</span>      FQ-CoDel (default)\n\n<span class="c-dim"># Test buffer bloat: waveform.com/tools/bufferbloat</span>\n<span class="c-dim"># Target: A+ grade, <10ms added latency under load</span>`},
+    ]
+  }
+};
+
+function openScenario(id){
+  const sc=scenarios[id];
+  if(!sc)return;
+  const isUni=sc.brand==='uni';
+  const modal=document.getElementById('sc-modal-inner');
+  const circleClass=isUni?'uni-circle':'vm-circle';
+  const codeClass=isUni?'uni-code':'';
+  modal.className=`sc-modal${isUni?' uni-modal':''}`;
+  document.getElementById('sc-modal-close').className=`sc-modal-close${isUni?' uni-close':''}`;
+  modal.innerHTML=`
+    <div class="sc-modal-header">
+      <div class="sc-modal-badge${isUni?' uni-badge':''}">${isUni?'🔷 UniFi':'🖥️ VMware'} — Deployment Playbook</div>
+      <div class="sc-modal-title">${sc.title}</div>
+    </div>
+    <div class="sc-modal-body">
+      ${sc.steps.map((step,i)=>`
+        <div class="step-block">
+          <div class="step-num-line">
+            <div class="step-circle ${circleClass}">${i+1}</div>
+            <div class="step-title-text">${step.title}</div>
+          </div>
+          <div class="step-body-text">${step.body}</div>
+          <div class="sc-code ${codeClass}">${step.code}</div>
+        </div>
+      `).join('')}
+    </div>
+    <button class="sc-modal-close${isUni?' uni-close':''}" onclick="closeScenario()">Close ✕</button>
+  `;
+  document.getElementById('sc-modal-overlay').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeScenario(){
+  document.getElementById('sc-modal-overlay').classList.remove('open');
+  document.body.style.overflow='';
+}
+document.getElementById('sc-modal-overlay').addEventListener('click',function(e){if(e.target===this)closeScenario();});
+
+// ═══════════════════════════════════════════════════
+// SPEED ROUND
+// ═══════════════════════════════════════════════════
+const allQ=[...banks.vmware.map(q=>({...q,track:'vmware'})),...banks.unifi.map(q=>({...q,track:'unifi'}))];
+let sp2={running:false,score:0,streak:0,timer:null,timeLeft:30,order:[],idx:-1,answered:false,hs:0};
+
+function sp2Start(){
+  sp2.hs=parseInt(localStorage.getItem('sp2-hs')||'0');
+  sp2={...sp2,running:true,score:0,streak:0,timer:null,timeLeft:30,order:shuffle(allQ.map((_,i)=>i)),idx:-1,answered:false};
+  sp2Next();
+}
+
+function sp2Next(){
+  sp2.answered=false;sp2.idx++;
+  if(sp2.idx>=allQ.length){sp2.order=shuffle(allQ.map((_,i)=>i));sp2.idx=0;}
+  const q=allQ[sp2.order[sp2.idx]];
+  const isUni=q.track==='unifi';
+  const trackColor=isUni?'var(--uni)':'var(--vm)';
+  const trackBg=isUni?'rgba(0,134,255,0.12)':'rgba(96,127,255,0.12)';
+  document.getElementById('sp2-body').innerHTML=`
+    <div class="speed-stats">
+      <div class="speed-stat"><div class="speed-stat-val" style="color:var(--green)">${sp2.score}</div><div class="speed-stat-lbl">Score</div></div>
+      <div class="speed-stat"><div class="speed-stat-val" style="color:var(--yellow)">${sp2.streak}🔥</div><div class="speed-stat-lbl">Streak</div></div>
+      <div class="speed-stat"><div class="speed-stat-val" style="color:var(--pink)">${sp2.hs}</div><div class="speed-stat-lbl">Best</div></div>
+    </div>
+    <div class="speed-track-badge" style="color:${trackColor};border-color:${trackColor};background:${trackBg};">${isUni?'🔷 UniFi':'🖥️ VMware'} · ${q.cat}</div>
+    <div class="speed-question">${q.q}</div>
+    <div class="speed-opts">
+      ${q.opts.map((o,i)=>`<div class="speed-opt" id="sp2-o${i}" onclick="sp2Answer(${i},${sp2.order[sp2.idx]})">${o}</div>`).join('')}
+    </div>
+  `;
+  sp2.timeLeft=30;updateSp2Timer(30);
+  clearInterval(sp2.timer);
+  sp2.timer=setInterval(()=>{sp2.timeLeft--;updateSp2Timer(sp2.timeLeft);if(sp2.timeLeft<=0){clearInterval(sp2.timer);sp2TimeUp();}},1000);
+}
+
+function sp2Answer(chosen,qi){
+  if(sp2.answered)return;sp2.answered=true;clearInterval(sp2.timer);
+  const q=allQ[qi];
+  document.querySelectorAll('.speed-opt').forEach(o=>o.classList.add('locked'));
+  if(chosen===q.c){document.getElementById(`sp2-o${chosen}`).classList.add('correct');sp2.score+=Math.max(1,sp2.timeLeft);sp2.streak++;}
+  else{document.getElementById(`sp2-o${chosen}`).classList.add('wrong');document.getElementById(`sp2-o${q.c}`).classList.add('correct');sp2.streak=0;}
+  if(sp2.score>sp2.hs){sp2.hs=sp2.score;localStorage.setItem('sp2-hs',sp2.hs);}
+  setTimeout(sp2Next,900);
+}
+
+function sp2TimeUp(){
+  if(sp2.answered)return;sp2.answered=true;
+  const q=allQ[sp2.order[sp2.idx]];
+  document.querySelectorAll('.speed-opt').forEach(o=>o.classList.add('locked'));
+  document.getElementById(`sp2-o${q.c}`)?.classList.add('correct');
+  sp2.streak=0;setTimeout(sp2Next,1200);
+}
+
+function updateSp2Timer(t){
+  document.getElementById('sp2-timer').textContent=t;
+  const offset=169-(t/30)*169;
+  document.getElementById('sp2-ring').style.strokeDashoffset=offset;
+  document.getElementById('sp2-ring').style.stroke=t<=10?'var(--red)':t<=20?'var(--yellow)':'var(--pink)';
+}
+
+function sp2Reset(){
+  clearInterval(sp2.timer);
+  const hs=parseInt(localStorage.getItem('sp2-hs')||'0');
+  sp2={running:false,score:0,streak:0,timer:null,timeLeft:30,order:[],idx:-1,answered:false,hs};
+  document.getElementById('sp2-body').innerHTML=`
+    <div class="speed-start-wrap">
+      <div class="speed-start-title">⚡ Speed Round</div>
+      <p class="speed-start-sub">VMware vSphere + UniFi questions combined. 30 seconds each.</p>
+      <div class="high-score-display"><div class="hs-label">Best Score</div><div class="hs-val" id="sp2-hs">${hs}</div></div><br/>
+      <button class="btn btn-pink" style="font-size:14px;padding:14px 36px;" onclick="sp2Start()">Let's Go ⚡</button>
+    </div>`;
+  document.getElementById('sp2-timer').textContent='30';
+  document.getElementById('sp2-ring').style.strokeDashoffset='0';
+  document.getElementById('sp2-ring').style.stroke='var(--pink)';
+}
+
+// Scroll observer
+const obs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');obs.unobserve(e.target);}});},{threshold:0.08});
+document.querySelectorAll('.fade-up').forEach(el=>obs.observe(el));
+</script>
+</body>
+</html>
